@@ -79,7 +79,7 @@ test('defines responsive layout rules for nav and project grid', () => {
   const glassStyles = readFileSync(resolve(process.cwd(), 'src/styles/glass.css'), 'utf8');
 
   expect(glassStyles).toContain('@media (max-width: 900px)');
-  expect(glassStyles).toContain('grid-template-columns: repeat(2, minmax(0, 1fr));');
+  expect(glassStyles).toContain('grid-template-columns: 1fr;');
   expect(glassStyles).toContain('overflow-x: auto;');
   expect(glassStyles).toContain('justify-content: flex-start;');
   expect(glassStyles).toContain('min-height: 360px;');

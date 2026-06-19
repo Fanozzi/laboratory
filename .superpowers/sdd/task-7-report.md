@@ -145,3 +145,30 @@ Result: failed with the same startup error while loading `vite.config.ts`.
 - `src/styles/base.css`
 - `src/styles/glass.css`
 - `.superpowers/sdd/task-7-report.md`
+
+## Review Fix: 900px Project Grid
+
+### Issue
+
+- Task review found that the `@media (max-width: 900px)` project grid still used two columns, while the brief required `grid-template-columns: 1fr;`.
+- The responsive CSS assertion also expected the incorrect two-column rule.
+
+### Fix
+
+- Changed the `@media (max-width: 900px)` `.project-grid` rule to `grid-template-columns: 1fr;`.
+- Updated the matching assertion in `src/App.test.tsx`.
+
+### Verification
+
+1. `npm run test:run -- src/App.test.tsx`
+   - PASS
+   - `1` file passed
+   - `9` tests passed
+2. `npm run test:run`
+   - PASS
+   - `7` files passed
+   - `28` tests passed
+3. `npm run build`
+   - PASS
+   - `tsc -b` and `vite build` completed successfully
+   - Existing Three.js chunk-size warning remained
