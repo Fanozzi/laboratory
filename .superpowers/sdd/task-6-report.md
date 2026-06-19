@@ -222,3 +222,35 @@ Evidence:
 
 - Desktop canvas screenshot: `1440x960`, `86400` sampled nontransparent pixels, `86400` sampled nonblack pixels.
 - Mobile canvas screenshot: `390x844`, `20678` sampled nontransparent pixels, `20678` sampled nonblack pixels.
+
+## Post-constructor fallback fix
+
+### Red check
+
+Command:
+
+```bash
+npm run test:run -- src/scene/ThreeScene.test.tsx
+```
+
+Result:
+
+- First run in sandbox failed to load `vite.config.ts` because esbuild could not read parent directories.
+- Reran with escalated filesystem access.
+- Regression failed for the expected reason: the first animation tick threw `Error: animation render failed` instead of falling back to the static glass background.
+
+### Final commands and results
+
+1. `npm run test:run -- src/scene/ThreeScene.test.tsx src/scene/createLabObject.test.ts`
+   - PASS
+   - `2` files passed
+   - `8` tests passed
+2. `npm run build`
+   - PASS
+   - `tsc -b` and `vite build` completed successfully
+   - Vite emitted the existing chunk-size warning for `assets/index-BgfNtv2-.js`
+
+### Files changed
+
+- `src/scene/ThreeScene.test.tsx`
+- `src/scene/ThreeScene.tsx`

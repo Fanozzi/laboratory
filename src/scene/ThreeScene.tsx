@@ -55,41 +55,58 @@ export function ThreeScene({
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
-
-    const scene = new THREE.Scene();
-    scene.background = null;
-    scene.fog = new THREE.Fog(sceneTheme.background, 5, 13);
-
-    const camera = new THREE.PerspectiveCamera(
-      38,
-      window.innerWidth / window.innerHeight,
-      0.1,
-      100
-    );
-    camera.position.set(0, 0.6, 6.2);
-
-    const labObject = createLabObject();
-    scene.add(labObject);
-
-    const keyLight = new THREE.PointLight(sceneTheme.orange, 3.2, 9);
-    keyLight.position.set(2.8, 2.2, 3.5);
-    scene.add(keyLight);
-
-    const coolLight = new THREE.DirectionalLight(sceneTheme.glass, 1.8);
-    coolLight.position.set(-3, 2, 4);
-    scene.add(coolLight);
-
-    const ambient = new THREE.AmbientLight(sceneTheme.metal, 0.55);
-    scene.add(ambient);
-
+    let scene: THREE.Scene | null = null;
+    let camera: THREE.PerspectiveCamera | null = null;
+    let labObject: THREE.Group | null = null;
+    let running = true;
+    let disposed = false;
+    let animationFrame = 0;
+    let resize: () => void = () => {};
+    let onPointerMove: (event: PointerEvent) => void = () => {};
     const pointer = { x: 0, y: 0 };
-    const onPointerMove = (event: PointerEvent) => {
+
+    const disposeScene = () => {
+      if (disposed) {
+        return;
+      }
+
+      disposed = true;
+      running = false;
+      window.cancelAnimationFrame(animationFrame);
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('pointermove', onPointerMove);
+
+      if (scene) {
+        scene.traverse((child: THREE.Object3D) => {
+          const geometry = (child as THREE.Object3D & {
+            geometry?: THREE.BufferGeometry;
+          }).geometry;
+          const material = (child as THREE.Object3D & {
+            material?: THREE.Material | THREE.Material[];
+          }).material;
+
+          geometry?.dispose();
+          if (Array.isArray(material)) {
+            material.forEach((entry) => entry.dispose());
+          } else {
+            material?.dispose();
+          }
+        });
+      }
+
+      renderer.dispose();
+    };
+
+    onPointerMove = (event: PointerEvent) => {
       pointer.x = (event.clientX / window.innerWidth - 0.5) * 0.28;
       pointer.y = (event.clientY / window.innerHeight - 0.5) * 0.18;
     };
 
-    const resize = () => {
+    resize = () => {
+      if (!camera) {
+        return;
+      }
+
       const width = window.innerWidth;
       const height = window.innerHeight;
       renderer.setSize(width, height, false);
@@ -97,50 +114,68 @@ export function ThreeScene({
       camera.updateProjectionMatrix();
     };
 
-    let frame = 0;
-    let running = true;
-    let animationFrame = 0;
-
     const animate = () => {
-      if (!running) return;
+      if (!running || !scene || !camera || !labObject) return;
+
+      try {
+        const currentScrollProgress = scrollProgressRef.current;
+        labObject.rotation.x = -0.26 + pointer.y + lerp(0, 0.48, currentScrollProgress);
+        labObject.rotation.y = frame + pointer.x + lerp(0, 1.2, currentScrollProgress);
+        labObject.position.y = lerp(0.1, -0.55, currentScrollProgress);
+        camera.position.z = lerp(6.2, 4.6, currentScrollProgress);
+        renderer.render(scene, camera);
+      } catch {
+        disposeScene();
+        setRuntimeFallback(true);
+        return;
+      }
 
       frame += 0.01;
-      const currentScrollProgress = scrollProgressRef.current;
-      labObject.rotation.x = -0.26 + pointer.y + lerp(0, 0.48, currentScrollProgress);
-      labObject.rotation.y = frame + pointer.x + lerp(0, 1.2, currentScrollProgress);
-      labObject.position.y = lerp(0.1, -0.55, currentScrollProgress);
-      camera.position.z = lerp(6.2, 4.6, currentScrollProgress);
-      renderer.render(scene, camera);
       animationFrame = window.requestAnimationFrame(animate);
     };
 
-    resize();
-    window.addEventListener('resize', resize);
-    window.addEventListener('pointermove', onPointerMove);
-    animate();
+    let frame = 0;
 
-    return () => {
-      running = false;
-      window.cancelAnimationFrame(animationFrame);
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('pointermove', onPointerMove);
-      scene.traverse((child: THREE.Object3D) => {
-        const geometry = (child as THREE.Object3D & {
-          geometry?: THREE.BufferGeometry;
-        }).geometry;
-        const material = (child as THREE.Object3D & {
-          material?: THREE.Material | THREE.Material[];
-        }).material;
+    try {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
 
-        geometry?.dispose();
-        if (Array.isArray(material)) {
-          material.forEach((entry) => entry.dispose());
-        } else {
-          material?.dispose();
-        }
-      });
-      renderer.dispose();
-    };
+      scene = new THREE.Scene();
+      scene.background = null;
+      scene.fog = new THREE.Fog(sceneTheme.background, 5, 13);
+
+      camera = new THREE.PerspectiveCamera(
+        38,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        100
+      );
+      camera.position.set(0, 0.6, 6.2);
+
+      labObject = createLabObject();
+      scene.add(labObject);
+
+      const keyLight = new THREE.PointLight(sceneTheme.orange, 3.2, 9);
+      keyLight.position.set(2.8, 2.2, 3.5);
+      scene.add(keyLight);
+
+      const coolLight = new THREE.DirectionalLight(sceneTheme.glass, 1.8);
+      coolLight.position.set(-3, 2, 4);
+      scene.add(coolLight);
+
+      const ambient = new THREE.AmbientLight(sceneTheme.metal, 0.55);
+      scene.add(ambient);
+
+      resize();
+      window.addEventListener('resize', resize);
+      window.addEventListener('pointermove', onPointerMove);
+      animate();
+    } catch {
+      disposeScene();
+      setRuntimeFallback(true);
+      return;
+    }
+
+    return disposeScene;
   }, [reducedMotion, runtimeFallback, supported]);
 
   if (!supported || reducedMotion || runtimeFallback) {

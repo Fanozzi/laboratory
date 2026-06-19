@@ -138,6 +138,65 @@ test('falls back when the WebGL renderer throws at runtime', () => {
   }
 });
 
+test('falls back when the first animation render throws', () => {
+  const originalWebGLRenderingContext = globalThis.WebGLRenderingContext;
+  const originalWebGL2RenderingContext = globalThis.WebGL2RenderingContext;
+  const originalInnerWidth = window.innerWidth;
+  const originalInnerHeight = window.innerHeight;
+
+  rendererMock.dispose.mockClear();
+  rendererMock.render.mockClear();
+  rendererMock.setPixelRatio.mockClear();
+  rendererMock.setSize.mockClear();
+
+  rendererMock.render.mockImplementationOnce(() => {
+    throw new Error('animation render failed');
+  });
+
+  try {
+    Object.defineProperty(globalThis, 'WebGLRenderingContext', {
+      configurable: true,
+      value: function WebGLRenderingContext() {}
+    });
+    Object.defineProperty(globalThis, 'WebGL2RenderingContext', {
+      configurable: true,
+      value: function WebGL2RenderingContext() {}
+    });
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      value: 1280
+    });
+    Object.defineProperty(window, 'innerHeight', {
+      configurable: true,
+      value: 720
+    });
+
+    expect(() => {
+      render(<ThreeScene scrollProgress={0.2} reducedMotion={false} forceWebGL />);
+    }).not.toThrow();
+
+    expect(screen.getByLabelText('Static glass lab background')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Interactive 3D glass lab scene')).not.toBeInTheDocument();
+  } finally {
+    Object.defineProperty(globalThis, 'WebGLRenderingContext', {
+      configurable: true,
+      value: originalWebGLRenderingContext
+    });
+    Object.defineProperty(globalThis, 'WebGL2RenderingContext', {
+      configurable: true,
+      value: originalWebGL2RenderingContext
+    });
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      value: originalInnerWidth
+    });
+    Object.defineProperty(window, 'innerHeight', {
+      configurable: true,
+      value: originalInnerHeight
+    });
+  }
+});
+
 test('falls back when forceWebGL cannot create a runtime WebGL context', () => {
   const originalWebGLRenderingContext = globalThis.WebGLRenderingContext;
   const originalWebGL2RenderingContext = globalThis.WebGL2RenderingContext;
