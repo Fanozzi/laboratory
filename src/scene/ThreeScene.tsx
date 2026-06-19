@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import * as THREE from 'three';
 import { lerp } from '../lib/scroll';
 import { canUseWebGL } from '../lib/webgl';
@@ -20,6 +20,7 @@ export function ThreeScene({
 }: ThreeSceneProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const scrollProgressRef = useRef(scrollProgress);
+  const [runtimeFallback, setRuntimeFallback] = useState(false);
   scrollProgressRef.current = scrollProgress;
   const fallbackScrollProgress = reducedMotion ? 0 : scrollProgress;
   const supported = useMemo(() => {
@@ -29,7 +30,7 @@ export function ThreeScene({
   }, [forceFallback, forceWebGL]);
 
   useEffect(() => {
-    if (!supported || reducedMotion || !canvasRef.current) {
+    if (!supported || reducedMotion || runtimeFallback || !canvasRef.current) {
       return;
     }
 
@@ -37,6 +38,7 @@ export function ThreeScene({
       typeof globalThis.WebGLRenderingContext === 'undefined' &&
       typeof globalThis.WebGL2RenderingContext === 'undefined'
     ) {
+      setRuntimeFallback(true);
       return;
     }
 
@@ -49,6 +51,7 @@ export function ThreeScene({
         alpha: true
       });
     } catch {
+      setRuntimeFallback(true);
       return;
     }
 
@@ -138,9 +141,9 @@ export function ThreeScene({
       });
       renderer.dispose();
     };
-  }, [reducedMotion, supported]);
+  }, [reducedMotion, runtimeFallback, supported]);
 
-  if (!supported || reducedMotion) {
+  if (!supported || reducedMotion || runtimeFallback) {
     return (
       <div
         className="scene-fallback"

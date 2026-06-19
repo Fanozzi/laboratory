@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
-import { test, vi } from 'vitest';
+import { beforeEach, test, vi } from 'vitest';
 import * as THREE from 'three';
 
 const rendererMock = vi.hoisted(() => {
@@ -34,6 +34,10 @@ vi.mock('three', async () => {
 
 import { ThreeScene } from './ThreeScene';
 
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
 test('renders fallback when WebGL is unavailable', () => {
   render(<ThreeScene scrollProgress={0.2} reducedMotion={false} forceFallback />);
 
@@ -49,9 +53,119 @@ test('keeps reduced-motion fallback static', () => {
 });
 
 test('renders canvas shell when WebGL is available', () => {
-  render(<ThreeScene scrollProgress={0.2} reducedMotion={false} forceWebGL />);
+  const originalWebGLRenderingContext = globalThis.WebGLRenderingContext;
+  const originalWebGL2RenderingContext = globalThis.WebGL2RenderingContext;
 
-  expect(screen.getByLabelText('Interactive 3D glass lab scene')).toBeInTheDocument();
+  try {
+    Object.defineProperty(globalThis, 'WebGLRenderingContext', {
+      configurable: true,
+      value: function WebGLRenderingContext() {}
+    });
+    Object.defineProperty(globalThis, 'WebGL2RenderingContext', {
+      configurable: true,
+      value: function WebGL2RenderingContext() {}
+    });
+
+    render(<ThreeScene scrollProgress={0.2} reducedMotion={false} forceWebGL />);
+
+    expect(screen.getByLabelText('Interactive 3D glass lab scene')).toBeInTheDocument();
+  } finally {
+    Object.defineProperty(globalThis, 'WebGLRenderingContext', {
+      configurable: true,
+      value: originalWebGLRenderingContext
+    });
+    Object.defineProperty(globalThis, 'WebGL2RenderingContext', {
+      configurable: true,
+      value: originalWebGL2RenderingContext
+    });
+  }
+});
+
+test('falls back when the WebGL renderer throws at runtime', () => {
+  const originalWebGLRenderingContext = globalThis.WebGLRenderingContext;
+  const originalWebGL2RenderingContext = globalThis.WebGL2RenderingContext;
+  const originalInnerWidth = window.innerWidth;
+  const originalInnerHeight = window.innerHeight;
+
+  rendererMock.dispose.mockClear();
+  rendererMock.render.mockClear();
+  rendererMock.setPixelRatio.mockClear();
+  rendererMock.setSize.mockClear();
+
+  vi.mocked(THREE.WebGLRenderer).mockImplementationOnce(() => {
+    throw new Error('renderer failed');
+  });
+
+  try {
+    Object.defineProperty(globalThis, 'WebGLRenderingContext', {
+      configurable: true,
+      value: function WebGLRenderingContext() {}
+    });
+    Object.defineProperty(globalThis, 'WebGL2RenderingContext', {
+      configurable: true,
+      value: function WebGL2RenderingContext() {}
+    });
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      value: 1280
+    });
+    Object.defineProperty(window, 'innerHeight', {
+      configurable: true,
+      value: 720
+    });
+
+    render(<ThreeScene scrollProgress={0.2} reducedMotion={false} forceWebGL />);
+
+    expect(screen.getByLabelText('Static glass lab background')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Interactive 3D glass lab scene')).not.toBeInTheDocument();
+  } finally {
+    Object.defineProperty(globalThis, 'WebGLRenderingContext', {
+      configurable: true,
+      value: originalWebGLRenderingContext
+    });
+    Object.defineProperty(globalThis, 'WebGL2RenderingContext', {
+      configurable: true,
+      value: originalWebGL2RenderingContext
+    });
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      value: originalInnerWidth
+    });
+    Object.defineProperty(window, 'innerHeight', {
+      configurable: true,
+      value: originalInnerHeight
+    });
+  }
+});
+
+test('falls back when forceWebGL cannot create a runtime WebGL context', () => {
+  const originalWebGLRenderingContext = globalThis.WebGLRenderingContext;
+  const originalWebGL2RenderingContext = globalThis.WebGL2RenderingContext;
+
+  try {
+    Object.defineProperty(globalThis, 'WebGLRenderingContext', {
+      configurable: true,
+      value: undefined
+    });
+    Object.defineProperty(globalThis, 'WebGL2RenderingContext', {
+      configurable: true,
+      value: undefined
+    });
+
+    render(<ThreeScene scrollProgress={0.2} reducedMotion={false} forceWebGL />);
+
+    expect(screen.getByLabelText('Static glass lab background')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Interactive 3D glass lab scene')).not.toBeInTheDocument();
+  } finally {
+    Object.defineProperty(globalThis, 'WebGLRenderingContext', {
+      configurable: true,
+      value: originalWebGLRenderingContext
+    });
+    Object.defineProperty(globalThis, 'WebGL2RenderingContext', {
+      configurable: true,
+      value: originalWebGL2RenderingContext
+    });
+  }
 });
 
 test('keeps the renderer mounted while scroll progress changes', () => {
