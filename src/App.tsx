@@ -1,11 +1,16 @@
+import type { CSSProperties } from 'react';
 import { NavBar } from './components/NavBar';
 import { ProjectCard } from './components/ProjectCard';
 import { TimelineItem } from './components/TimelineItem';
 import { experimentProjects, featuredProjects } from './data/projects';
+import { useScrollProgress } from './hooks/useScrollProgress';
 import './styles/base.css';
 import './styles/glass.css';
+import './styles/motion.css';
 
 export function App() {
+  const scrollProgress = useScrollProgress();
+
   return (
     <>
       <header className="site-header" role="banner">
@@ -14,7 +19,11 @@ export function App() {
         </a>
         <NavBar />
       </header>
-      <main id="top" className="page-shell">
+      <main
+        id="top"
+        className="page-shell"
+        style={{ '--scroll-progress': scrollProgress } as CSSProperties}
+      >
         <section className="hero-section" aria-labelledby="hero-title">
           <p className="eyebrow">Dimensional portfolio</p>
           <h1 id="hero-title">Glass 3D project lab</h1>
