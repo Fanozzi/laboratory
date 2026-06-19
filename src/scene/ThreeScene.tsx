@@ -14,6 +14,7 @@ export function ThreeScene({
   forceFallback,
   forceWebGL
 }: ThreeSceneProps) {
+  const fallbackScrollProgress = reducedMotion ? 0 : scrollProgress;
   const supported = useMemo(() => {
     if (forceFallback) return false;
     if (forceWebGL) return true;
@@ -25,7 +26,7 @@ export function ThreeScene({
       <div
         className="scene-fallback"
         aria-label="Static glass lab background"
-        style={{ '--scroll-progress': scrollProgress } as CSSProperties}
+        style={{ '--scroll-progress': fallbackScrollProgress } as CSSProperties}
       />
     );
   }
