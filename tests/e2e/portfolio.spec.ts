@@ -74,6 +74,10 @@ test('reduced motion keeps fallback content usable', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
 
-  await expect(page.getByLabel('Static glass lab background')).toBeVisible();
+  const fallback = page.getByLabel('Static glass lab background');
+  await expect(fallback).toBeVisible();
+  await expect(page.getByLabel('Interactive 3D glass lab scene')).toHaveCount(0);
+  await expect(page.locator('canvas.three-canvas')).toHaveCount(0);
+  await expect(fallback).toHaveCSS('--scroll-progress', '0');
   await expect(page.getByRole('heading', { name: 'Links and next drops.' })).toBeVisible();
 });

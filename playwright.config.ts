@@ -1,7 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const localChromePath = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-
 export default defineConfig({
   testDir: './tests/e2e',
   webServer: {
@@ -13,13 +11,6 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:5173',
     trace: 'on-first-retry',
-    channel: process.platform === 'win32' ? undefined : 'chrome',
-    launchOptions:
-      process.platform === 'win32'
-        ? {
-            executablePath: localChromePath,
-          }
-        : undefined,
   },
   projects: [
     { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },

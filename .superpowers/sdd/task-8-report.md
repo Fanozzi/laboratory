@@ -92,3 +92,35 @@
 3. `npm run test:e2e`
    - PASS
    - `6` Playwright tests passed across `desktop-chromium` and `mobile-chromium`
+
+## Review Fix: Portable Browser And Reduced Motion Proof
+
+### Issues
+
+- Review found the Playwright config was tied to a hard-coded local Chrome path instead of the Playwright-managed browser flow from the brief.
+- Review found the reduced-motion E2E only checked fallback visibility, not that the interactive canvas was absent or fallback progress stayed static.
+
+### Fix
+
+- Removed the hard-coded local Chrome executable path and custom launch options from `playwright.config.ts`.
+- Installed Playwright-managed Chromium with `npx playwright install chromium`.
+- Strengthened the reduced-motion E2E to assert:
+  - the static fallback is visible,
+  - the interactive 3D scene label is absent,
+  - `canvas.three-canvas` is absent,
+  - fallback `--scroll-progress` remains `0`.
+
+### Verification
+
+1. `npm run test:run`
+   - PASS
+   - `7` files passed
+   - `28` tests passed
+2. `npm run build`
+   - PASS
+   - `tsc -b` and `vite build` completed successfully
+   - Existing Three.js chunk-size warning remained
+3. `npm run test:e2e`
+   - First run after removing the local Chrome path failed because Playwright-managed Chromium was not installed.
+   - `npx playwright install chromium` completed successfully.
+   - Final run passed: `6` Playwright tests passed across `desktop-chromium` and `mobile-chromium`.
