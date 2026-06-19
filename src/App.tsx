@@ -1,3 +1,4 @@
+import { experimentProjects, featuredProjects } from './data/projects';
 import './styles/base.css';
 
 export function App() {
@@ -14,6 +15,10 @@ export function App() {
           <h1 id="hero-title">Glass 3D project lab</h1>
           <p className="hero-copy">
             A cinematic scroll portfolio for sites, interface experiments, and visual systems.
+          </p>
+          <p className="hero-copy">
+            {featuredProjects.length} featured projects and {experimentProjects.length} experiments
+            are ready to orbit the lab.
           </p>
         </section>
       </main>

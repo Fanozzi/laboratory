@@ -10,6 +10,9 @@ test('renders the portfolio shell landmarks', () => {
   expect(screen.getByRole('banner')).toBeInTheDocument();
   expect(screen.getByRole('main')).toBeInTheDocument();
   expect(screen.getByText('Wande Lab')).toBeInTheDocument();
+  expect(
+    screen.getByText('3 featured projects and 2 experiments are ready to orbit the lab.')
+  ).toBeInTheDocument();
 });
 
 test('disables smooth scrolling for reduced-motion users', () => {
