@@ -19,6 +19,8 @@ export function ThreeScene({
   forceWebGL
 }: ThreeSceneProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const scrollProgressRef = useRef(scrollProgress);
+  scrollProgressRef.current = scrollProgress;
   const fallbackScrollProgress = reducedMotion ? 0 : scrollProgress;
   const supported = useMemo(() => {
     if (forceFallback) return false;
@@ -100,10 +102,11 @@ export function ThreeScene({
       if (!running) return;
 
       frame += 0.01;
-      labObject.rotation.x = -0.26 + pointer.y + lerp(0, 0.48, scrollProgress);
-      labObject.rotation.y = frame + pointer.x + lerp(0, 1.2, scrollProgress);
-      labObject.position.y = lerp(0.1, -0.55, scrollProgress);
-      camera.position.z = lerp(6.2, 4.6, scrollProgress);
+      const currentScrollProgress = scrollProgressRef.current;
+      labObject.rotation.x = -0.26 + pointer.y + lerp(0, 0.48, currentScrollProgress);
+      labObject.rotation.y = frame + pointer.x + lerp(0, 1.2, currentScrollProgress);
+      labObject.position.y = lerp(0.1, -0.55, currentScrollProgress);
+      camera.position.z = lerp(6.2, 4.6, currentScrollProgress);
       renderer.render(scene, camera);
       animationFrame = window.requestAnimationFrame(animate);
     };
@@ -135,7 +138,7 @@ export function ThreeScene({
       });
       renderer.dispose();
     };
-  }, [reducedMotion, scrollProgress, supported]);
+  }, [reducedMotion, supported]);
 
   if (!supported || reducedMotion) {
     return (

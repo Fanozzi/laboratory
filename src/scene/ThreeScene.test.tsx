@@ -1,5 +1,37 @@
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
+import { test, vi } from 'vitest';
+import * as THREE from 'three';
+
+const rendererMock = vi.hoisted(() => {
+  const dispose = vi.fn();
+  const render = vi.fn();
+  const setPixelRatio = vi.fn();
+  const setSize = vi.fn();
+
+  return {
+    dispose,
+    render,
+    setPixelRatio,
+    setSize,
+    instance: {
+      dispose,
+      render,
+      setPixelRatio,
+      setSize
+    }
+  };
+});
+
+vi.mock('three', async () => {
+  const actual = await vi.importActual<typeof import('three')>('three');
+
+  return {
+    ...actual,
+    WebGLRenderer: vi.fn(() => rendererMock.instance)
+  };
+});
+
 import { ThreeScene } from './ThreeScene';
 
 test('renders fallback when WebGL is unavailable', () => {
@@ -20,4 +52,57 @@ test('renders canvas shell when WebGL is available', () => {
   render(<ThreeScene scrollProgress={0.2} reducedMotion={false} forceWebGL />);
 
   expect(screen.getByLabelText('Interactive 3D glass lab scene')).toBeInTheDocument();
+});
+
+test('keeps the renderer mounted while scroll progress changes', () => {
+  const originalWebGLRenderingContext = globalThis.WebGLRenderingContext;
+  const originalWebGL2RenderingContext = globalThis.WebGL2RenderingContext;
+  const requestAnimationFrameMock = vi
+    .spyOn(window, 'requestAnimationFrame')
+    .mockImplementation(() => 1);
+  const cancelAnimationFrameMock = vi
+    .spyOn(window, 'cancelAnimationFrame')
+    .mockImplementation(() => undefined);
+
+  rendererMock.dispose.mockClear();
+  rendererMock.render.mockClear();
+  rendererMock.setPixelRatio.mockClear();
+  rendererMock.setSize.mockClear();
+
+  try {
+    Object.defineProperty(globalThis, 'WebGLRenderingContext', {
+      configurable: true,
+      value: function WebGLRenderingContext() {}
+    });
+    Object.defineProperty(globalThis, 'WebGL2RenderingContext', {
+      configurable: true,
+      value: function WebGL2RenderingContext() {}
+    });
+
+    const { rerender, unmount } = render(
+      <ThreeScene scrollProgress={0.2} reducedMotion={false} forceWebGL />
+    );
+
+    expect(THREE.WebGLRenderer).toHaveBeenCalledTimes(1);
+
+    rerender(<ThreeScene scrollProgress={0.8} reducedMotion={false} forceWebGL />);
+
+    expect(THREE.WebGLRenderer).toHaveBeenCalledTimes(1);
+    expect(rendererMock.dispose).not.toHaveBeenCalled();
+
+    unmount();
+
+    expect(rendererMock.dispose).toHaveBeenCalledTimes(1);
+  } finally {
+    requestAnimationFrameMock.mockRestore();
+    cancelAnimationFrameMock.mockRestore();
+    Object.defineProperty(globalThis, 'WebGLRenderingContext', {
+      configurable: true,
+      value: originalWebGLRenderingContext
+    });
+    Object.defineProperty(globalThis, 'WebGL2RenderingContext', {
+      configurable: true,
+      value: originalWebGL2RenderingContext
+    });
+  }
 });
