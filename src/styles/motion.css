@@ -42,6 +42,13 @@
     transition-duration: 1ms !important;
   }
 
+  .project-card,
+  .timeline-item,
+  .contact-panel {
+    animation: none;
+    transform: none;
+  }
+
   .project-card:hover {
     transform: none;
   }

@@ -31,6 +31,17 @@ test('adds reduced-motion overrides for animated glass card effects', () => {
   expect(glassStyles).toContain('transition: none;');
 });
 
+test('adds reduced-motion overrides for reveal animation targets in motion styles', () => {
+  const motionStyles = readFileSync(resolve(process.cwd(), 'src/styles/motion.css'), 'utf8');
+
+  expect(motionStyles).toContain('@media (prefers-reduced-motion: reduce)');
+  expect(motionStyles).toContain('.project-card,');
+  expect(motionStyles).toContain('.timeline-item,');
+  expect(motionStyles).toContain('.contact-panel');
+  expect(motionStyles).toContain('animation: none;');
+  expect(motionStyles).toContain('transform: none;');
+});
+
 test('defines responsive layout rules for nav and project grid', () => {
   const glassStyles = readFileSync(resolve(process.cwd(), 'src/styles/glass.css'), 'utf8');
 
