@@ -157,3 +157,34 @@
 3. `npm run test:e2e`
    - PASS
    - `6` Playwright tests passed across `desktop-chromium` and `mobile-chromium`
+
+## Review Fix: QA-only Drawing Buffer
+
+### Issue
+
+- Review found `preserveDrawingBuffer: true` was enabled for the shipped renderer solely for QA.
+
+### Fix
+
+- Added `shouldPreserveDrawingBuffer()` in `ThreeScene.tsx`.
+- The renderer now enables `preserveDrawingBuffer` only when the URL has `?qaCanvasBuffer=1`.
+- The desktop canvas-buffer E2E opens `/?qaCanvasBuffer=1` only for the actual canvas pixel proof.
+- Added a focused unit test proving the default is `false` and the QA flag is `true`.
+
+### Verification
+
+1. `npm run test:run -- src/scene/ThreeScene.test.tsx`
+   - PASS
+   - `1` file passed
+   - `8` tests passed
+2. `npm run test:run`
+   - PASS
+   - `7` files passed
+   - `29` tests passed
+3. `npm run build`
+   - PASS
+   - `tsc -b` and `vite build` completed successfully
+   - Existing Three.js chunk-size warning remained
+4. `npm run test:e2e`
+   - PASS
+   - `6` Playwright tests passed across `desktop-chromium` and `mobile-chromium`

@@ -32,7 +32,7 @@ vi.mock('three', async () => {
   };
 });
 
-import { ThreeScene } from './ThreeScene';
+import { shouldPreserveDrawingBuffer, ThreeScene } from './ThreeScene';
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -42,6 +42,16 @@ test('renders fallback when WebGL is unavailable', () => {
   render(<ThreeScene scrollProgress={0.2} reducedMotion={false} forceFallback />);
 
   expect(screen.getByLabelText('Static glass lab background')).toBeInTheDocument();
+});
+
+test('preserves the drawing buffer only for QA canvas checks', () => {
+  window.history.replaceState(null, '', '/');
+  expect(shouldPreserveDrawingBuffer()).toBe(false);
+
+  window.history.replaceState(null, '', '/?qaCanvasBuffer=1');
+  expect(shouldPreserveDrawingBuffer()).toBe(true);
+
+  window.history.replaceState(null, '', '/');
 });
 
 test('keeps reduced-motion fallback static', () => {

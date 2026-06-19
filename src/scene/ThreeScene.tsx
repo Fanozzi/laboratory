@@ -12,6 +12,14 @@ export type ThreeSceneProps = {
   forceWebGL?: boolean;
 };
 
+export function shouldPreserveDrawingBuffer() {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+
+  return new URLSearchParams(window.location.search).get('qaCanvasBuffer') === '1';
+}
+
 export function ThreeScene({
   scrollProgress,
   reducedMotion,
@@ -49,7 +57,7 @@ export function ThreeScene({
         canvas: canvasRef.current,
         antialias: true,
         alpha: true,
-        preserveDrawingBuffer: true
+        preserveDrawingBuffer: shouldPreserveDrawingBuffer()
       });
     } catch {
       setRuntimeFallback(true);

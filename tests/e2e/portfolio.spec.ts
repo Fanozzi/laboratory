@@ -49,7 +49,7 @@ async function expectStackedWithoutOverlap(upper: Locator, lower: Locator) {
 
 test('desktop renders nonblank 3D scene and portfolio sections', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto('/');
+  await page.goto('/?qaCanvasBuffer=1');
 
   const heroHeading = page.getByRole('heading', { name: 'Glass 3D project lab' });
   await expect(heroHeading).toBeVisible();
