@@ -3,16 +3,20 @@ import { NavBar } from './components/NavBar';
 import { ProjectCard } from './components/ProjectCard';
 import { TimelineItem } from './components/TimelineItem';
 import { experimentProjects, featuredProjects } from './data/projects';
+import { useReducedMotion } from './hooks/useReducedMotion';
 import { useScrollProgress } from './hooks/useScrollProgress';
+import { ThreeScene } from './scene/ThreeScene';
 import './styles/base.css';
 import './styles/glass.css';
 import './styles/motion.css';
 
 export function App() {
   const scrollProgress = useScrollProgress();
+  const reducedMotion = useReducedMotion();
 
   return (
     <>
+      <ThreeScene scrollProgress={scrollProgress} reducedMotion={reducedMotion} />
       <header className="site-header" role="banner">
         <a className="brand" href="#top">
           Wande Lab

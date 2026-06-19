@@ -38,6 +38,27 @@ body {
     linear-gradient(145deg, #0b0e14 0%, #151820 56%, #211d18 100%);
 }
 
+.scene-layer,
+.scene-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.three-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.scene-fallback {
+  background:
+    radial-gradient(circle at 50% calc(40% + var(--scroll-progress, 0) * 20%), rgba(255, 178, 111, 0.16), transparent 24%),
+    radial-gradient(circle at 28% 26%, rgba(103, 163, 255, 0.2), transparent 28%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.06), transparent 42%);
+}
+
 a {
   color: inherit;
 }
