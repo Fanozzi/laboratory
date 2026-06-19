@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { PNG } from 'pngjs';
 
 function countMeaningfulPixels(buffer: Buffer): number {
@@ -20,13 +20,33 @@ function countMeaningfulPixels(buffer: Buffer): number {
   return meaningful;
 }
 
+async function expectNoHorizontalOverflow(page: Page) {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+
+  expect(overflow).toBeLessThanOrEqual(1);
+}
+
+async function expectStackedWithoutOverlap(upper: Locator, lower: Locator) {
+  const upperBox = await upper.boundingBox();
+  const lowerBox = await lower.boundingBox();
+
+  expect(upperBox).not.toBeNull();
+  expect(lowerBox).not.toBeNull();
+  expect(upperBox!.y + upperBox!.height).toBeLessThanOrEqual(lowerBox!.y);
+}
+
 test('desktop renders nonblank 3D scene and portfolio sections', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
 
-  await expect(page.getByRole('heading', { name: 'Glass 3D project lab' })).toBeVisible();
+  const heroHeading = page.getByRole('heading', { name: 'Glass 3D project lab' });
+  await expect(heroHeading).toBeVisible();
   await expect(page.getByLabel('Interactive 3D glass lab scene')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Standalone sites orbiting the lab.' })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await expectStackedWithoutOverlap(page.getByRole('banner'), heroHeading);
 
   const canvas = page.locator('canvas.three-canvas');
   await expect(canvas).toBeVisible();
@@ -39,10 +59,13 @@ test('mobile layout keeps content readable after scroll', async ({ page }) => {
   await page.goto('/');
 
   await page.locator('#featured').scrollIntoViewIfNeeded();
-  await expect(page.getByRole('heading', { name: 'Standalone sites orbiting the lab.' })).toBeVisible();
+  const featuredHeading = page.getByRole('heading', { name: 'Standalone sites orbiting the lab.' });
+  await expect(featuredHeading).toBeVisible();
   await expect(page.getByRole('link', { name: 'Open Glass Portfolio' })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
 
   const firstCard = page.locator('.project-card').first();
+  await expectStackedWithoutOverlap(featuredHeading, firstCard);
   const box = await firstCard.boundingBox();
   expect(box?.width).toBeLessThanOrEqual(366);
 });

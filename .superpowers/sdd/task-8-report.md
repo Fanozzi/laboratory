@@ -66,3 +66,29 @@
 
 - Verification commands that invoke Vite/esbuild require escalated access in this environment because sandboxed runs cannot resolve the local Vite config.
 - Production build still emits the pre-existing chunk-size warning for the main JS bundle; no change made because it is outside Task 8 scope.
+
+## Controller QA Strengthening
+
+### Additional assertions
+
+- Added browser-level checks for horizontal overflow on desktop/mobile.
+- Added bounding-box checks that the fixed header does not overlap the desktop hero heading.
+- Added bounding-box checks that the mobile featured heading does not overlap the first project card after scroll.
+
+### Artifact hygiene
+
+- Added `test-results/` and `playwright-report/` to `.gitignore` so Playwright runtime artifacts do not leave the worktree dirty after QA runs.
+
+### Final controller verification
+
+1. `npm run test:run`
+   - PASS
+   - `7` files passed
+   - `28` tests passed
+2. `npm run build`
+   - PASS
+   - `tsc -b` and `vite build` completed successfully
+   - Existing Three.js chunk-size warning remained
+3. `npm run test:e2e`
+   - PASS
+   - `6` Playwright tests passed across `desktop-chromium` and `mobile-chromium`
