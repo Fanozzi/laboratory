@@ -11,13 +11,23 @@ function countMeaningfulPixels(buffer: Buffer): number {
       const r = image.data[index];
       const g = image.data[index + 1];
       const b = image.data[index + 2];
-      if (r + g + b > 42) {
+      const a = image.data[index + 3];
+      if (a > 0 && r + g + b > 42) {
         meaningful += 1;
       }
     }
   }
 
   return meaningful;
+}
+
+async function readCanvasBuffer(canvas: Locator): Promise<Buffer> {
+  const dataUrl = await canvas.evaluate((element: HTMLCanvasElement) =>
+    element.toDataURL('image/png'),
+  );
+  const [, base64] = dataUrl.split(',');
+
+  return Buffer.from(base64, 'base64');
 }
 
 async function expectNoHorizontalOverflow(page: Page) {
@@ -50,8 +60,8 @@ test('desktop renders nonblank 3D scene and portfolio sections', async ({ page }
 
   const canvas = page.locator('canvas.three-canvas');
   await expect(canvas).toBeVisible();
-  const screenshot = await canvas.screenshot();
-  expect(countMeaningfulPixels(screenshot)).toBeGreaterThan(40);
+  const canvasBuffer = await readCanvasBuffer(canvas);
+  expect(countMeaningfulPixels(canvasBuffer)).toBeGreaterThan(40);
 });
 
 test('mobile layout keeps content readable after scroll', async ({ page }) => {

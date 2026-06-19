@@ -48,7 +48,8 @@ export function ThreeScene({
       renderer = new THREE.WebGLRenderer({
         canvas: canvasRef.current,
         antialias: true,
-        alpha: true
+        alpha: true,
+        preserveDrawingBuffer: true
       });
     } catch {
       setRuntimeFallback(true);

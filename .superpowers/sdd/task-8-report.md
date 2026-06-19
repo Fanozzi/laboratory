@@ -124,3 +124,36 @@
    - First run after removing the local Chrome path failed because Playwright-managed Chromium was not installed.
    - `npx playwright install chromium` completed successfully.
    - Final run passed: `6` Playwright tests passed across `desktop-chromium` and `mobile-chromium`.
+
+## Review Fix: Actual Canvas Buffer Pixel Check
+
+### Issue
+
+- Review found the canvas screenshot check could false-pass by sampling the page background through a transparent canvas instead of actual WebGL output.
+
+### Red check
+
+- Replaced `canvas.screenshot()` with `canvas.toDataURL('image/png')` and counted only nontransparent meaningful pixels from the decoded canvas PNG.
+- `npm run test:e2e` failed as intended:
+  - Expected meaningful pixels: `> 40`
+  - Received: `0`
+
+### Fix
+
+- Enabled `preserveDrawingBuffer: true` in the Three.js renderer so browser QA can read the actual WebGL drawing buffer.
+- Kept the E2E pixel check on the decoded canvas buffer instead of the composited page screenshot.
+- Changed Vitest discovery from a hard `include` to `exclude: [...configDefaults.exclude, 'tests/e2e/**']` so future non-E2E tests outside `src/` are not silently skipped.
+
+### Verification
+
+1. `npm run test:run`
+   - PASS
+   - `7` files passed
+   - `28` tests passed
+2. `npm run build`
+   - PASS
+   - `tsc -b` and `vite build` completed successfully
+   - Existing Three.js chunk-size warning remained
+3. `npm run test:e2e`
+   - PASS
+   - `6` Playwright tests passed across `desktop-chromium` and `mobile-chromium`
