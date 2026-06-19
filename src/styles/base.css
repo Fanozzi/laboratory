@@ -137,12 +137,23 @@ h1 {
 
 @media (max-width: 640px) {
   .site-header {
-    top: 14px;
+    top: 12px;
     gap: 10px;
+    width: calc(100% - 20px);
   }
 
   .brand {
     min-height: 34px;
     padding: 0 12px;
+  }
+
+  .hero-section {
+    width: calc(100% - 24px);
+    min-height: 92vh;
+    padding-top: 96px;
+  }
+
+  .hero-copy {
+    max-width: 100%;
   }
 }

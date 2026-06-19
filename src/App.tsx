@@ -82,8 +82,17 @@ export function App() {
               Links and next drops.
             </h2>
             <p className="hero-copy">
-              GitHub, Telegram, and social links will live here as the portfolio fills up.
+              Follow the project archive as new standalone sites are added.
             </p>
+            <div className="contact-links" aria-label="Contact links">
+              <a href="https://github.com/" target="_blank" rel="noreferrer">
+                GitHub
+              </a>
+              <a href="https://t.me/" target="_blank" rel="noreferrer">
+                Telegram
+              </a>
+              <a href="#featured">Projects</a>
+            </div>
           </div>
         </section>
       </main>
