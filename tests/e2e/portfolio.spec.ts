@@ -47,6 +47,33 @@ async function expectStackedWithoutOverlap(upper: Locator, lower: Locator) {
   expect(upperBox!.y + upperBox!.height).toBeLessThanOrEqual(lowerBox!.y);
 }
 
+async function disableWebGL(page: Page) {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'WebGLRenderingContext', {
+      configurable: true,
+      value: undefined,
+    });
+    Object.defineProperty(window, 'WebGL2RenderingContext', {
+      configurable: true,
+      value: undefined,
+    });
+
+    const originalGetContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      contextId: never,
+      contextAttributes?: never,
+    ) {
+      const id = String(contextId).toLowerCase();
+      if (id === 'webgl' || id === 'webgl2' || id === 'experimental-webgl') {
+        return null;
+      }
+
+      return originalGetContext.call(this, contextId, contextAttributes);
+    };
+  });
+}
+
 test('desktop renders nonblank 3D scene and portfolio sections', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/?qaCanvasBuffer=1');
@@ -62,6 +89,29 @@ test('desktop renders nonblank 3D scene and portfolio sections', async ({ page }
   await expect(canvas).toBeVisible();
   const canvasBuffer = await readCanvasBuffer(canvas);
   expect(countMeaningfulPixels(canvasBuffer)).toBeGreaterThan(40);
+});
+
+test('featured cards reveal from depth as the story scrolls', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/');
+  await page.waitForTimeout(900);
+
+  const firstCard = page.locator('.project-card').first();
+  const before = await firstCard.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { opacity: Number(style.opacity), transform: style.transform };
+  });
+
+  await page.locator('#featured').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('.project-card')!).opacity) > 0.74);
+
+  const after = await firstCard.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { opacity: Number(style.opacity), transform: style.transform };
+  });
+
+  expect(before.opacity).toBeLessThan(after.opacity);
+  expect(before.transform).not.toBe(after.transform);
 });
 
 test('mobile layout keeps content readable after scroll', async ({ page }) => {
@@ -92,4 +142,16 @@ test('reduced motion keeps fallback content usable', async ({ page }) => {
   await expect(fallback).toHaveCSS('--scroll-progress', '0');
   await expect(page.getByRole('heading', { name: 'Standalone sites orbiting the lab.' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Links and next drops.' })).toBeVisible();
+});
+
+test('WebGL unsupported browsers use the static fallback', async ({ page }) => {
+  await disableWebGL(page);
+  await page.goto('/');
+
+  await expect(page.getByLabel('Static glass lab background')).toBeVisible();
+  await expect(page.getByLabel('Interactive 3D glass lab scene')).toHaveCount(0);
+  await expect(page.locator('canvas.three-canvas')).toHaveCount(0);
+
+  await page.locator('#featured').scrollIntoViewIfNeeded();
+  await expect(page.getByRole('link', { name: 'Open Glass Portfolio' })).toBeVisible();
 });

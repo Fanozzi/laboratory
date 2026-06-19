@@ -75,6 +75,16 @@ test('adds reduced-motion overrides for reveal animation targets in motion style
   expect(motionStyles).toContain('transform: none;');
 });
 
+test('uses scroll-driven reveal variables without transform-owning load animations', () => {
+  const motionStyles = readFileSync(resolve(process.cwd(), 'src/styles/motion.css'), 'utf8');
+
+  expect(motionStyles).toContain('--depth-shift');
+  expect(motionStyles).toContain('--depth-tilt');
+  expect(motionStyles).toContain('--hover-y');
+  expect(motionStyles).not.toContain('animation: panel-rise');
+  expect(motionStyles).not.toContain('@keyframes panel-rise');
+});
+
 test('defines responsive layout rules for nav and project grid', () => {
   const glassStyles = readFileSync(resolve(process.cwd(), 'src/styles/glass.css'), 'utf8');
 

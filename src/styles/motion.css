@@ -1,32 +1,25 @@
 .page-shell {
   --scroll-progress: 0;
+  --depth-shift: 34px;
+  --depth-tilt: 7deg;
+  --depth-opacity: 0.72;
+  --depth-z: 0px;
 }
 
 .project-card,
 .timeline-item,
 .contact-panel {
-  transform: translateY(22px);
-  animation: panel-rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-.project-card:nth-child(2) {
-  animation-delay: 90ms;
-}
-
-.project-card:nth-child(3) {
-  animation-delay: 180ms;
-}
-
-@keyframes panel-rise {
-  from {
-    opacity: 0;
-    transform: translateY(28px) rotateX(5deg);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) rotateX(0deg);
-  }
+  --hover-y: 0px;
+  --hover-rotate-x: 0deg;
+  --hover-rotate-y: 0deg;
+  opacity: var(--depth-opacity);
+  transform:
+    translateY(calc(var(--depth-shift) + var(--hover-y)))
+    translateZ(var(--depth-z))
+    rotateX(calc(var(--depth-tilt) + var(--hover-rotate-x)))
+    rotateY(var(--hover-rotate-y));
+  transition: opacity 220ms ease, transform 220ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  will-change: opacity, transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -46,6 +39,7 @@
   .timeline-item,
   .contact-panel {
     animation: none;
+    opacity: 1;
     transform: none;
   }
 

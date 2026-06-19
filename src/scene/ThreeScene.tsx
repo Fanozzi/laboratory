@@ -12,12 +12,17 @@ export type ThreeSceneProps = {
   forceWebGL?: boolean;
 };
 
-export function shouldPreserveDrawingBuffer() {
+export function shouldPreserveDrawingBuffer(
+  qaCanvasBufferEnabled = import.meta.env.VITE_ENABLE_QA_CANVAS_BUFFER === '1'
+) {
   if (typeof window === 'undefined') {
     return false;
   }
 
-  return new URLSearchParams(window.location.search).get('qaCanvasBuffer') === '1';
+  return (
+    qaCanvasBufferEnabled &&
+    new URLSearchParams(window.location.search).get('qaCanvasBuffer') === '1'
+  );
 }
 
 export function ThreeScene({

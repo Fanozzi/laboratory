@@ -44,14 +44,16 @@ test('renders fallback when WebGL is unavailable', () => {
   expect(screen.getByLabelText('Static glass lab background')).toBeInTheDocument();
 });
 
-test('preserves the drawing buffer only for QA canvas checks', () => {
+test('preserves the drawing buffer only when the QA env flag and query are both enabled', () => {
   window.history.replaceState(null, '', '/');
   expect(shouldPreserveDrawingBuffer()).toBe(false);
 
   window.history.replaceState(null, '', '/?qaCanvasBuffer=1');
-  expect(shouldPreserveDrawingBuffer()).toBe(true);
+  expect(shouldPreserveDrawingBuffer()).toBe(false);
+  expect((shouldPreserveDrawingBuffer as (qaEnabled?: boolean) => boolean)(true)).toBe(true);
 
   window.history.replaceState(null, '', '/');
+  expect((shouldPreserveDrawingBuffer as (qaEnabled?: boolean) => boolean)(true)).toBe(false);
 });
 
 test('keeps reduced-motion fallback static', () => {

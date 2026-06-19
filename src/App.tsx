@@ -13,6 +13,14 @@ import './styles/motion.css';
 export function App() {
   const scrollProgress = useScrollProgress();
   const reducedMotion = useReducedMotion();
+  const revealProgress = Math.min(1, Math.max(0, scrollProgress));
+  const scrollRevealStyle = {
+    '--scroll-progress': revealProgress,
+    '--depth-shift': `${(1 - revealProgress) * 34}px`,
+    '--depth-tilt': `${(1 - revealProgress) * 7}deg`,
+    '--depth-opacity': 0.72 + revealProgress * 0.28,
+    '--depth-z': `${revealProgress * 24}px`
+  } as CSSProperties;
 
   return (
     <>
@@ -26,7 +34,7 @@ export function App() {
       <main
         id="top"
         className="page-shell"
-        style={{ '--scroll-progress': scrollProgress } as CSSProperties}
+        style={scrollRevealStyle}
       >
         <section className="hero-section" aria-labelledby="hero-title">
           <p className="eyebrow">Dimensional portfolio</p>

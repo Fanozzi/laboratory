@@ -72,7 +72,9 @@
 }
 
 .project-card:hover {
-  transform: translateY(-6px) rotateX(2deg) rotateY(-2deg);
+  --hover-y: -6px;
+  --hover-rotate-x: 2deg;
+  --hover-rotate-y: -2deg;
   border-color: var(--orange-soft);
   box-shadow: 0 28px 92px rgba(0, 0, 0, 0.36), 0 0 42px rgba(255, 178, 111, 0.12);
 }
