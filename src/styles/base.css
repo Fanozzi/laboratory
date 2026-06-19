@@ -49,6 +49,11 @@ a {
   left: 50%;
   transform: translateX(-50%);
   width: min(1120px, calc(100% - 32px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .brand {
@@ -61,6 +66,7 @@ a {
   background: var(--panel);
   text-decoration: none;
   backdrop-filter: blur(18px);
+  flex: 0 0 auto;
 }
 
 .page-shell {
@@ -99,4 +105,16 @@ h1 {
   color: var(--muted);
   font-size: clamp(1rem, 2vw, 1.2rem);
   line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .site-header {
+    top: 14px;
+    gap: 10px;
+  }
+
+  .brand {
+    min-height: 34px;
+    padding: 0 12px;
+  }
 }

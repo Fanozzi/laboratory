@@ -21,3 +21,22 @@ test('disables smooth scrolling for reduced-motion users', () => {
   expect(baseStyles).toContain('@media (prefers-reduced-motion: reduce)');
   expect(baseStyles).toContain('scroll-behavior: auto;');
 });
+
+test('adds reduced-motion overrides for animated glass card effects', () => {
+  const glassStyles = readFileSync(resolve(process.cwd(), 'src/styles/glass.css'), 'utf8');
+
+  expect(glassStyles).toContain('@media (prefers-reduced-motion: reduce)');
+  expect(glassStyles).toContain('.project-card');
+  expect(glassStyles).toContain('transform: none;');
+  expect(glassStyles).toContain('transition: none;');
+});
+
+test('defines responsive layout rules for nav and project grid', () => {
+  const glassStyles = readFileSync(resolve(process.cwd(), 'src/styles/glass.css'), 'utf8');
+
+  expect(glassStyles).toContain('@media (max-width: 900px)');
+  expect(glassStyles).toContain('grid-template-columns: repeat(2, minmax(0, 1fr));');
+  expect(glassStyles).toContain('@media (max-width: 640px)');
+  expect(glassStyles).toContain('grid-template-columns: minmax(0, 1fr);');
+  expect(glassStyles).toContain('flex-wrap: wrap;');
+});
