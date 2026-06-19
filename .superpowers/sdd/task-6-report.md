@@ -193,3 +193,32 @@ Result:
 
 - `src/scene/ThreeScene.test.tsx`
 - `src/scene/ThreeScene.tsx`
+
+## Controller browser QA refresh
+
+Command:
+
+```bash
+node <inline static-server and Playwright smoke script>
+```
+
+Result:
+
+- PASS
+- Served the production `dist/` build from a temporary local static server.
+- Opened desktop (`1440x960`) and mobile (`390x844`) viewports with local Chrome.
+- Verified the hero heading, interactive 3D scene label, and featured-project heading were visible.
+- Captured canvas-only and viewport screenshots.
+
+Artifacts:
+
+- `.superpowers/sdd/task-6-qa/task6-canvas-desktop.png`
+- `.superpowers/sdd/task-6-qa/task6-desktop.png`
+- `.superpowers/sdd/task-6-qa/task6-canvas-mobile.png`
+- `.superpowers/sdd/task-6-qa/task6-mobile.png`
+- `.superpowers/sdd/task-6-qa/task6-qa-summary.json`
+
+Evidence:
+
+- Desktop canvas screenshot: `1440x960`, `86400` sampled nontransparent pixels, `86400` sampled nonblack pixels.
+- Mobile canvas screenshot: `390x844`, `20678` sampled nontransparent pixels, `20678` sampled nonblack pixels.
