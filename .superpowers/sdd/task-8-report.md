@@ -188,3 +188,31 @@
 4. `npm run test:e2e`
    - PASS
    - `6` Playwright tests passed across `desktop-chromium` and `mobile-chromium`
+
+## Review Fix: Reduced Motion After Scroll
+
+### Issue
+
+- Review found the reduced-motion E2E asserted `--scroll-progress: 0` only at the initial page top, where non-reduced progress would also be `0`.
+
+### Fix
+
+- Updated the reduced-motion browser test to scroll to `#featured` before asserting:
+  - the static fallback remains visible,
+  - the interactive 3D scene and canvas remain absent,
+  - fallback `--scroll-progress` remains `0`,
+  - the featured heading is visible after scroll.
+
+### Verification
+
+1. `npm run test:run`
+   - PASS
+   - `7` files passed
+   - `29` tests passed
+2. `npm run build`
+   - PASS
+   - `tsc -b` and `vite build` completed successfully
+   - Existing Three.js chunk-size warning remained
+3. `npm run test:e2e`
+   - PASS
+   - `6` Playwright tests passed across `desktop-chromium` and `mobile-chromium`
