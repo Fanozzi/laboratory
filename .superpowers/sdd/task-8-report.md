@@ -1,0 +1,68 @@
+# Task 8 Report: Browser QA With Canvas Pixel Checks
+
+## TDD evidence
+
+1. Added `playwright.config.ts` and `tests/e2e/portfolio.spec.ts` first.
+2. Initial red run: `npm run test:e2e`
+   - Result: failed before app assertions because Playwright's `webServer` could not start Vite inside the sandbox.
+   - Error summary: `Cannot read directory "../../../../../.."` and `Could not resolve "...\\vite.config.ts"`.
+3. Reran `npm run test:e2e` with escalated access per task instructions.
+   - Result: Playwright suite passed, confirming the new tests were valid.
+4. Ran `npm run test:run` and observed a real regression.
+   - Result: failed because Vitest collected `tests/e2e/portfolio.spec.ts` and errored with `Playwright Test did not expect test() to be called here`.
+5. Fixed the regression by scoping Vitest test discovery to `src/**/*.test.{ts,tsx}` in `vite.config.ts`.
+6. Final green verification:
+   - `npm run test:run` -> PASS (`7` files, `28` tests)
+   - `npm run build` -> PASS
+   - `npm run test:e2e` -> PASS (`6` Playwright checks across desktop/mobile projects)
+
+## Commands and results
+
+- `npm run test:e2e`
+  - Failed in sandbox while starting Vite via Playwright `webServer`.
+- `npm run test:e2e` (escalated)
+  - Passed: `6 passed`
+- `npm run test:run`
+  - Failed in sandbox for the same Vite/esbuild access issue.
+- `npm run build`
+  - Failed in sandbox for the same Vite/esbuild access issue.
+- `npm run test:run` (escalated)
+  - Failed once due to Vitest collecting the Playwright spec.
+- `npm run build` (escalated)
+  - Passed.
+- `npm run test:run` (escalated, after Vitest include fix)
+  - Passed.
+- `npm run build` (escalated, final)
+  - Passed with existing chunk-size warning for `dist/assets/index-CcKqCvrD.js`.
+- `npm run test:e2e` (escalated, final)
+  - Passed.
+
+## Browser details
+
+- Playwright projects:
+  - `desktop-chromium`
+  - `mobile-chromium`
+- Local Chrome availability check:
+  - `C:\Program Files\Google\Chrome\Application\chrome.exe` -> present
+- Playwright config uses the installed Chrome executable on Windows instead of requiring a download.
+
+## Coverage added
+
+- Desktop scene smoke test with canvas pixel sampling for nonblank render.
+- Mobile viewport scroll/readability check with project card width assertion.
+- Reduced-motion fallback check for static scene content.
+
+## Files changed
+
+- `playwright.config.ts`
+- `tests/e2e/portfolio.spec.ts`
+- `vite.config.ts`
+
+## Artifacts
+
+- Playwright created `test-results/` during execution. Left uncommitted.
+
+## Concerns
+
+- Verification commands that invoke Vite/esbuild require escalated access in this environment because sandboxed runs cannot resolve the local Vite config.
+- Production build still emits the pre-existing chunk-size warning for the main JS bundle; no change made because it is outside Task 8 scope.
