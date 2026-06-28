@@ -1,60 +1,60 @@
-# Ful3ers Hero Typography Design
+# Типографика главного экрана Ful3ers
 
-## Goal
+## Цель
 
-Replace the generic portfolio identity with a memorable personal title: `3D лаборатория Ful3ers`. The title must preserve the existing dark glass and soft-orange 3D atmosphere while making `Ful3ers` a clear, interactive personal signature.
+Заменить общее название портфолио на запоминающееся личное название: `3D лаборатория Ful3ers`. Новый заголовок должен сохранить существующую атмосферу тёмного стекла, мягкого оранжевого света и 3D-сцены. Ник `Ful3ers` становится заметной интерактивной авторской подписью.
 
-## Identity And Links
+## Название и ссылки
 
-- Browser title: `3D лаборатория Ful3ers`.
-- Header brand: `FUL3ERS / 3D LAB`.
-- GitHub URL: `https://github.com/Fanozzi`.
-- Telegram URL: `https://t.me/Ful3ers`.
-- The `Ful3ers` word inside the hero heading links directly to Telegram in a new tab.
-- External links use `rel="noreferrer"`.
+- Название вкладки браузера: `3D лаборатория Ful3ers`.
+- Название в шапке: `FUL3ERS / 3D LAB`.
+- GitHub: `https://github.com/Fanozzi`.
+- Telegram: `https://t.me/Ful3ers`.
+- Слово `Ful3ers` внутри главного заголовка ведёт прямо в Telegram и открывается в новой вкладке.
+- Внешние ссылки используют безопасный атрибут `rel="noreferrer"`.
 
-## Hero Composition
+## Композиция заголовка
 
-The accessible heading name is `3D лаборатория Ful3ers`, implemented as one semantic `h1` with an explicit matching `aria-label` and three visual parts:
+Для скринридеров заголовок называется `3D лаборатория Ful3ers`. Он остаётся одним семантическим `h1` с таким же явным `aria-label`, но визуально состоит из трёх частей:
 
-1. `3D`: Space Mono, compact and technical.
-2. `лаборатория`: Unbounded, solid and architectural.
-3. `Ful3ers`: Unbounded display lettering with an orange outline, a restrained glow, and its own interactive link.
+1. `3D`: моноширинный Space Mono, компактный и технологичный.
+2. `лаборатория`: массивный Unbounded, архитектурный и уверенный.
+3. `Ful3ers`: контурное начертание Unbounded с мягким оранжевым свечением и собственной интерактивной ссылкой.
 
-The lines retain the selected Future Display composition. `Ful3ers` is visually distinct through outline, scale, spacing, and interaction rather than an unrelated decorative typeface.
+Композиция соответствует выбранному варианту B — Future Display. Ник отличается контуром, масштабом, расположением и интерактивностью, не превращаясь в случайный декоративный элемент.
 
-## Interaction
+## Интерактивность
 
-- Default: transparent letter fill, warm-orange outline, subtle orange shadow.
-- Hover: orange fill appears, glow becomes brighter, and the word moves slightly forward without shifting surrounding layout.
-- Keyboard focus: a visible warm focus ring and underline remain readable against the 3D scene.
-- Reduced motion: color and outline change without translation or animated glow.
-- The link has the accessible name `Ful3ers в Telegram`; the explicit heading label prevents that extra context from changing the `h1` name.
+- Обычное состояние: прозрачная заливка букв, тёплый оранжевый контур и лёгкое свечение.
+- При наведении: появляется оранжевая заливка, свечение усиливается, ник немного выдвигается вперёд без смещения соседнего текста.
+- При управлении клавиатурой: видимая тёплая рамка фокуса и подчёркивание хорошо читаются на фоне 3D-сцены.
+- При включённом уменьшении движения: меняются только цвет и контур, без сдвига и анимированного свечения.
+- Ссылка имеет понятное имя `Ful3ers в Telegram`. Явная подпись всего `h1` не позволяет этому дополнительному контексту изменить название заголовка.
 
-## Typography Loading
+## Подключение шрифтов
 
-- Load Manrope for body and interface text.
-- Load Space Mono for technical labels and `3D`.
-- Load Unbounded for `лаборатория`, `Ful3ers`, and the compact header identity.
-- Use Google Fonts with preconnect hints and `display=swap` so text stays visible while fonts load.
-- Preserve system fallbacks for offline or blocked-font environments.
+- Manrope используется для основного текста и интерфейса.
+- Space Mono используется для технических подписей и части `3D`.
+- Unbounded используется для слов `лаборатория`, `Ful3ers` и компактного названия в шапке.
+- Шрифты подключаются через Google Fonts с предварительным соединением и `display=swap`, поэтому текст остаётся видимым во время загрузки.
+- Системные запасные шрифты сохраняются для случаев без интернета или при блокировке внешних шрифтов.
 
-## Responsive Behavior
+## Адаптивность
 
-- Use bounded `clamp()` sizes, not viewport-only scaling.
-- Keep each title part on a controlled line at desktop sizes.
-- At mobile widths, reduce line lengths and outline thickness while preserving all three parts.
-- The title and focus decoration must not create horizontal overflow at 390 px.
-- The fixed header brand must continue to fit beside or above the navigation at existing breakpoints.
+- Размеры задаются ограниченными значениями `clamp()`, а не только шириной экрана.
+- На компьютере каждая часть заголовка располагается на управляемой строке.
+- На мобильных устройствах уменьшаются размер текста и толщина контура, но сохраняются все три части.
+- Заголовок и оформление фокуса не создают горизонтальную прокрутку при ширине 390 пикселей.
+- Новое название в закреплённой шапке продолжает помещаться рядом с навигацией или над ней на существующих точках адаптации.
 
-## Scope
+## Границы задачи
 
-Change only the main portfolio identity, title typography, document metadata, and known contact URLs. Do not redesign project cards, story transitions, the 3D model, or the standalone project sites.
+Меняются только название основного портфолио, типографика главного заголовка, метаданные страницы и известные контактные ссылки. Карточки проектов, переходы между секциями, 3D-модель и отдельные сайты проектов не переделываются.
 
-## Verification
+## Проверка
 
-- Unit tests assert the new accessible heading and both final contact URLs.
-- Unit tests assert the hero nickname link targets Telegram and opens safely in a new tab.
-- Source-level checks cover the browser title and declared font families.
-- Playwright checks desktop and 390 px mobile layouts for no horizontal overflow.
-- Existing build, unit, and e2e suites must remain green.
+- Unit-тесты проверяют новое доступное название заголовка и обе итоговые контактные ссылки.
+- Unit-тесты проверяют, что ник ведёт в Telegram, безопасно открывается в новой вкладке и доступен с клавиатуры.
+- Проверки исходного кода контролируют название вкладки браузера и подключение выбранных семейств шрифтов.
+- Playwright проверяет отсутствие горизонтального переполнения на компьютере и мобильном экране шириной 390 пикселей.
+- Существующие сборка, unit-тесты и e2e-тесты должны оставаться зелёными.
