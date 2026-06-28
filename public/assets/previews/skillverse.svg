@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+  <defs>
+    <linearGradient id="sbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070611"/><stop offset="1" stop-color="#0d0a23"/>
+    </linearGradient>
+    <linearGradient id="sgrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#19e3ff"/><stop offset="0.5" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff4dd8"/>
+    </linearGradient>
+    <radialGradient id="sglow" cx="0.78" cy="0.25" r="0.55">
+      <stop offset="0" stop-color="#7c5cff" stop-opacity="0.5"/><stop offset="1" stop-color="#7c5cff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="300" fill="url(#sbg)"/>
+  <rect width="480" height="300" fill="url(#sglow)"/>
+  <!-- floating neon shapes -->
+  <g transform="translate(360 120)">
+    <circle r="46" fill="none" stroke="#19e3ff" stroke-width="3" opacity="0.8"/>
+    <rect x="-22" y="-22" width="44" height="44" rx="8" transform="rotate(20)" fill="none" stroke="#ff4dd8" stroke-width="3" opacity="0.7"/>
+    <circle cx="70" cy="-40" r="6" fill="#19e3ff"/>
+    <circle cx="-66" cy="48" r="5" fill="#ff4dd8"/>
+    <polygon points="58,46 78,46 68,28" fill="#7c5cff"/>
+  </g>
+  <g fill="#fff" opacity="0.7">
+    <circle cx="60" cy="40" r="2.5"/><circle cx="150" cy="30" r="2"/><circle cx="420" cy="250" r="2.5"/>
+  </g>
+  <text x="40" y="148" font-size="52" font-weight="800" letter-spacing="-1" fill="url(#sgrad)">Skillverse</text>
+  <text x="42" y="182" font-size="15" letter-spacing="1" fill="#9d98c9">Онлайн-курсы профессий будущего</text>
+  <g transform="translate(42 210)" font-size="11" letter-spacing="1" fill="#19e3ff">
+    <rect x="0" y="0" width="70" height="24" rx="12" fill="rgba(25,227,255,0.06)" stroke="#19e3ff" stroke-opacity="0.4"/>
+    <text x="13" y="16">Лендинг</text>
+    <rect x="82" y="0" width="56" height="24" rx="12" fill="rgba(25,227,255,0.06)" stroke="#19e3ff" stroke-opacity="0.4"/>
+    <text x="95" y="16">3D-фон</text>
+  </g>
+</svg>

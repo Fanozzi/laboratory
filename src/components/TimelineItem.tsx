@@ -1,4 +1,4 @@
-import type { PortfolioProject } from '../data/projects';
+import { statusLabels, type PortfolioProject } from '../data/projects';
 
 type TimelineItemProps = {
   project: PortfolioProject;
@@ -7,7 +7,7 @@ type TimelineItemProps = {
 export function TimelineItem({ project }: TimelineItemProps) {
   return (
     <article className="timeline-item">
-      <span className="timeline-status">{project.status}</span>
+      <span className="timeline-status">{statusLabels[project.status]}</span>
       <a href={project.href}>{project.title}</a>
       <p>{project.description}</p>
     </article>

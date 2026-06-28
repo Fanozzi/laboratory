@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VANTA — Работы</title>
+<link rel="stylesheet" href="vanta.css">
+<style>
+  .work-list{margin-top:40px;border-top:1px solid var(--line);background:rgba(9,9,15,.5);backdrop-filter:blur(8px);border-radius:12px}
+  .work{display:grid;grid-template-columns:60px 1fr auto auto;gap:30px;align-items:center;
+    padding:38px 10px;border-bottom:1px solid var(--line);position:relative;transition:.45s;overflow:hidden}
+  .work::before{content:'';position:absolute;inset:0;background:var(--elec);transform:translateX(-101%);transition:transform .5s cubic-bezier(.2,.8,.2,1);z-index:-1}
+  .work:hover::before{transform:translateX(0)}
+  .work:hover{color:#fff;padding-left:30px}
+  .work .idx{font-size:13px;color:var(--muted);transition:.4s}
+  .work:hover .idx{color:rgba(255,255,255,.7)}
+  .work .name{font-size:clamp(26px,3.4vw,46px);font-weight:600;letter-spacing:-1px}
+  .work .cat{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);transition:.4s}
+  .work:hover .cat{color:rgba(255,255,255,.85)}
+  .work .yr{font-size:14px;color:var(--muted);transition:.4s}
+  .work:hover .yr{color:#fff}
+  /* floating preview that follows cursor */
+  .work .thumb{position:fixed;width:300px;height:220px;border-radius:8px;background-size:cover;pointer-events:none;
+    opacity:0;transform:translate(-50%,-50%) scale(.8);transition:opacity .3s,transform .3s;z-index:40;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  @media(max-width:760px){.work{grid-template-columns:40px 1fr;gap:14px}.work .cat,.work .yr{display:none}.work .thumb{display:none}}
+
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:56px}
+  .gcard{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;display:flex;align-items:flex-end;
+    transform-style:preserve-3d;transition:transform .2s ease}
+  .gcard .fill{position:absolute;inset:0;z-index:-2;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+  .gcard:hover .fill{transform:scale(1.08)}
+  .gcard::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(6,6,8,.88),transparent 65%)}
+  .gcard .gi{padding:24px;transform:translateZ(40px)}
+  .gcard .gi .c{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--acid)}
+  .gcard .gi h3{font-size:24px;margin-top:6px}
+</style>
+</head>
+<body>
+  <div class="cursor"></div><div class="cursor-ring"></div>
+  <canvas id="bg3d"></canvas>
+  <div class="veil"></div>
+  <div class="grain"></div>
+  <div class="thumb" id="thumb"></div>
+
+  <div class="content">
+    <nav>
+      <div class="brand"><a href="vanta-home.html" data-hover>VAN<i>T</i>A</a></div>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Открыть меню" title="Открыть меню">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-links" id="site-nav">
+        <a href="vanta-home.html" data-hover>Главная</a>
+        <a href="vanta-works.html" class="active" data-hover>Работы</a>
+        <a href="vanta-studio.html" data-hover>Студия</a>
+        <a href="vanta-contact.html" data-hover>Контакты</a>
+      </div>
+    </nav>
+
+    <header class="page-hero">
+      <div class="eyebrow" data-depth="0.25">Портфолио — 2024 / 2026</div>
+      <h1 data-depth="0.6">Ра<span class="out">бо</span>ты</h1>
+      <p data-depth="0.4">Избранные проекты студии: брендинг, 3D, моушн и веб. Наведи на строку — увидишь превью.</p>
+    </header>
+
+    <section>
+      <div class="work-list" id="workList">
+        <div class="work" data-hover data-thumb="url('img-nebula.svg') center/cover no-repeat">
+          <div class="idx">01</div><div class="name">NEBULA Cosmetics</div><div class="cat">Брендинг · 3D</div><div class="yr">2026</div>
+        </div>
+        <div class="work" data-hover data-thumb="url('img-halo.svg') center/cover no-repeat">
+          <div class="idx">02</div><div class="name">HALO Sneakers</div><div class="cat">3D-визуал</div><div class="yr">2025</div>
+        </div>
+        <div class="work" data-hover data-thumb="url('img-prisma.svg') center/cover no-repeat">
+          <div class="idx">03</div><div class="name">PRISMA Festival</div><div class="cat">Веб · Моушн</div><div class="yr">2025</div>
+        </div>
+        <div class="work" data-hover data-thumb="url('img-orbit.svg') center/cover no-repeat">
+          <div class="idx">04</div><div class="name">ORBIT Fintech</div><div class="cat">Моушн</div><div class="yr">2026</div>
+        </div>
+        <div class="work" data-hover data-thumb="url('img-flux.svg') center/cover no-repeat">
+          <div class="idx">05</div><div class="name">FLUX Energy</div><div class="cat">Брендинг</div><div class="yr">2024</div>
+        </div>
+        <div class="work" data-hover data-thumb="url('img-terra.svg') center/cover no-repeat">
+          <div class="idx">06</div><div class="name">TERRA Coffee</div><div class="cat">Айдентика · Упаковка</div><div class="yr">2024</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="eyebrow rv">Кадры</div>
+      <h2 class="rv" style="font-size:clamp(28px,4vw,52px);margin-top:14px">Из проектов</h2>
+      <div class="gallery">
+        <div class="gcard" data-hover><div class="fill" style="background:url('img-nebula.svg') center/cover no-repeat"></div><div class="gi"><div class="c">NEBULA</div><h3>Флакон 3D</h3></div></div>
+        <div class="gcard" data-hover><div class="fill" style="background:url('img-halo.svg') center/cover no-repeat"></div><div class="gi"><div class="c">HALO</div><h3>Рендер кросс</h3></div></div>
+        <div class="gcard" data-hover><div class="fill" style="background:url('img-prisma.svg') center/cover no-repeat"></div><div class="gi"><div class="c">PRISMA</div><h3>Афиша</h3></div></div>
+        <div class="gcard" data-hover><div class="fill" style="background:url('img-orbit.svg') center/cover no-repeat"></div><div class="gi"><div class="c">ORBIT</div><h3>Моушн-кадр</h3></div></div>
+        <div class="gcard" data-hover><div class="fill" style="background:url('img-flux.svg') center/cover no-repeat"></div><div class="gi"><div class="c">FLUX</div><h3>Логотип</h3></div></div>
+        <div class="gcard" data-hover><div class="fill" style="background:url('img-terra.svg') center/cover no-repeat"></div><div class="gi"><div class="c">TERRA</div><h3>Упаковка</h3></div></div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="foot">
+        <div class="big">Хочешь<br>так же?</div>
+        <div class="cols">
+          <div><h5>Навигация</h5><a href="vanta-home.html" data-hover>Главная</a><a href="vanta-studio.html" data-hover>Студия</a><a href="vanta-contact.html" data-hover>Контакты</a></div>
+          <div><h5>Связь</h5><a href="vanta-contact.html" data-hover>hello@vanta.studio</a></div>
+        </div>
+      </div>
+      <div class="copy">© 2026 VANTA STUDIO</div>
+    </footer>
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="vanta.js"></script>
+<script>
+  vantaBG({count:5});
+  vantaParallax();
+  vantaTilt('.gcard',8);
+  /* floating thumbnail follows cursor over work rows */
+  (function(){
+    const thumb=document.getElementById('thumb');
+    document.querySelectorAll('.work').forEach(w=>{
+      w.addEventListener('mouseenter',()=>{thumb.style.background=w.dataset.thumb;thumb.style.opacity='1';thumb.style.transform='translate(-50%,-50%) scale(1)';});
+      w.addEventListener('mouseleave',()=>{thumb.style.opacity='0';thumb.style.transform='translate(-50%,-50%) scale(.8)';});
+      w.addEventListener('mousemove',e=>{thumb.style.left=e.clientX+'px';thumb.style.top=e.clientY+'px';});
+    });
+  })();
+</script>
+</body>
+</html>

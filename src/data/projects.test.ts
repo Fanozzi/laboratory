@@ -8,7 +8,7 @@ test('every project has the fields needed by portfolio cards', () => {
     expect(project.title.length).toBeGreaterThan(2);
     expect(project.description.length).toBeGreaterThan(20);
     expect(project.href).toMatch(/^https?:\/\/|^\//);
-    expect(project.preview).toMatch(/^\/assets\/previews\/.+/);
+    expect(project.preview).toBe(`${import.meta.env.BASE_URL}assets/previews/${project.id}.svg`);
     expect(project.tags.length).toBeGreaterThanOrEqual(2);
     expect(['live', 'draft', 'experiment']).toContain(project.status);
   }

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VANTA — Студия 3D-дизайна и брендинга</title>
+<link rel="stylesheet" href="vanta.css">
+<style>
+  #hero3d{position:absolute;inset:0;z-index:0;pointer-events:none}
+  /* тёмная шторка между фигурой и текстом: затемняет центр, текст всегда читаем */
+  .hero-scrim{position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(58% 52% at 50% 50%,rgba(6,6,8,.94) 0%,rgba(6,6,8,.74) 32%,rgba(6,6,8,.30) 56%,transparent 76%)}
+  .home-hero{height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 5vw;position:relative;z-index:4}
+  .home-hero .kicker,.home-hero h1,.home-hero p,.home-hero .home-cta,.home-hero .scroll-hint{position:relative;z-index:2}
+  .home-hero .kicker{font-size:12px;letter-spacing:6px;text-transform:uppercase;color:var(--acid);margin-bottom:30px}
+  .home-hero h1{font-size:clamp(56px,13vw,210px);line-height:.86;color:#fff;text-shadow:0 4px 50px rgba(0,0,0,.8)}
+  .home-hero h1 .out{-webkit-text-stroke:1px var(--ink);color:transparent;transition:.5s;display:inline-block}
+  .home-hero:hover h1 .out{-webkit-text-stroke:1px var(--acid)}
+  .home-hero p{max-width:48ch;margin:34px auto 0;color:var(--muted);font-size:19px;line-height:1.7}
+  .home-cta{margin-top:46px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+  .scroll-hint{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:3px;color:var(--muted);text-transform:uppercase}
+  .scroll-hint i{display:block;width:1px;height:44px;background:linear-gradient(var(--acid),transparent);margin:12px auto 0;animation:drop 2s infinite}
+  @keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}50.1%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+  .feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0;border-top:1px solid var(--line)}
+  .feat{padding:50px 34px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);position:relative;overflow:hidden;transition:.5s;background:rgba(9,9,15,.62);backdrop-filter:blur(10px)}
+  .feat::before{content:'';position:absolute;inset:0;background:var(--elec);transform:translateY(101%);transition:transform .55s cubic-bezier(.2,.8,.2,1);z-index:-1}
+  .feat:hover::before{transform:translateY(0)}
+  .feat:hover{color:#fff;border-color:transparent}
+  .feat .n{font-size:13px;color:var(--acid)}
+  .feat h3{font-size:28px;margin:16px 0 12px}
+  .feat p{color:var(--muted);font-size:15px;line-height:1.7;transition:.4s}
+  .feat:hover p{color:rgba(255,255,255,.9)}
+
+  .preview{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:54px}
+  .pcard{position:relative;aspect-ratio:16/11;border-radius:6px;overflow:hidden;display:flex;align-items:flex-end;
+    transform-style:preserve-3d;transition:transform .2s ease}
+  .pcard .fill{position:absolute;inset:0;z-index:-2;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+  .pcard:hover .fill{transform:scale(1.07)}
+  .pcard::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(6,6,8,.9),transparent 70%)}
+  .pcard .pi{padding:26px;transform:translateZ(40px)}
+  .pcard .pi .c{font-size:12px;letter-spacing:2px;color:var(--acid);text-transform:uppercase}
+  .pcard .pi h3{font-size:30px;margin-top:8px}
+  @media(max-width:760px){.preview{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+  <div class="cursor"></div><div class="cursor-ring"></div>
+  <canvas id="bg3d"></canvas>
+  <div class="veil"></div>
+  <div class="grain"></div>
+
+  <div class="content">
+    <nav>
+      <div class="brand">VAN<i>T</i>A</div>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Открыть меню" title="Открыть меню">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-links" id="site-nav">
+        <a href="vanta-home.html" class="active" data-hover>Главная</a>
+        <a href="vanta-works.html" data-hover>Работы</a>
+        <a href="vanta-studio.html" data-hover>Студия</a>
+        <a href="vanta-contact.html" data-hover>Контакты</a>
+      </div>
+    </nav>
+
+    <header class="home-hero">
+      <canvas id="hero3d"></canvas>
+      <div class="hero-scrim"></div>
+      <div class="kicker" data-depth="0.25">Дизайн-студия · 3D · Брендинг · Моушн</div>
+      <h1 data-depth="0.6">Делаем <span class="out">объёмное</span><br>впечатление</h1>
+      <p data-depth="0.4">VANTA — независимая студия, которая превращает бренды в иммерсивный 3D-опыт: от айдентики до интерактивных сайтов.</p>
+      <div class="home-cta" data-depth="0.5">
+        <a href="vanta-works.html" class="btn" data-hover><span>Смотреть работы</span></a>
+        <a href="vanta-contact.html" class="btn ghost" data-hover><span>Обсудить проект</span></a>
+      </div>
+      <div class="scroll-hint">Листай<i></i></div>
+    </header>
+
+    <div class="marquee">
+      <div class="track">
+        <span>Брендинг <b>·</b> 3D-визуал <b>·</b> Моушн <b>·</b> Веб <b>·</b> Арт-дирекшн <b>·</b> </span>
+        <span>Брендинг <b>·</b> 3D-визуал <b>·</b> Моушн <b>·</b> Веб <b>·</b> Арт-дирекшн <b>·</b> </span>
+      </div>
+    </div>
+
+    <section>
+      <div class="eyebrow rv">Что мы делаем</div>
+      <h2 class="rv" style="font-size:clamp(30px,5vw,60px);margin-top:14px;margin-bottom:54px">Четыре направления, один почерк</h2>
+      <div class="feat-grid">
+        <div class="feat" data-hover><div class="n">01</div><h3>Брендинг</h3><p>Логотипы, фирменный стиль и гайдлайны, которые работают в движении и объёме.</p></div>
+        <div class="feat" data-hover><div class="n">02</div><h3>3D-визуал</h3><p>Продуктовые рендеры, сцены и иллюстрации фотореалистичного качества.</p></div>
+        <div class="feat" data-hover><div class="n">03</div><h3>Моушн</h3><p>Анимация, ролики и motion-айдентика для соцсетей и презентаций.</p></div>
+        <div class="feat" data-hover><div class="n">04</div><h3>Веб</h3><p>Иммерсивные сайты с WebGL, кастомными курсорами и живыми переходами.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="eyebrow rv">Избранное</div>
+      <h2 class="rv" style="font-size:clamp(30px,5vw,60px);margin-top:14px">Недавние проекты</h2>
+      <div class="preview">
+        <a href="vanta-works.html" class="pcard" data-hover><div class="fill" style="background:url('img-nebula.svg') center/cover no-repeat"></div><div class="pi"><div class="c">Брендинг · 2026</div><h3>NEBULA Cosmetics</h3></div></a>
+        <a href="vanta-works.html" class="pcard" data-hover><div class="fill" style="background:url('img-halo.svg') center/cover no-repeat"></div><div class="pi"><div class="c">3D · 2025</div><h3>HALO Sneakers</h3></div></a>
+        <a href="vanta-works.html" class="pcard" data-hover><div class="fill" style="background:url('img-prisma.svg') center/cover no-repeat"></div><div class="pi"><div class="c">Веб · 2025</div><h3>PRISMA Festival</h3></div></a>
+        <a href="vanta-works.html" class="pcard" data-hover><div class="fill" style="background:url('img-orbit.svg') center/cover no-repeat"></div><div class="pi"><div class="c">Моушн · 2026</div><h3>ORBIT Fintech</h3></div></a>
+      </div>
+      <div style="margin-top:50px"><a href="vanta-works.html" class="btn ghost" data-hover><span>Все работы</span></a></div>
+    </section>
+
+    <footer>
+      <div class="foot">
+        <div class="big">Сделаем<br>объёмно?</div>
+        <div class="cols">
+          <div><h5>Навигация</h5><a href="vanta-works.html" data-hover>Работы</a><a href="vanta-studio.html" data-hover>Студия</a><a href="vanta-contact.html" data-hover>Контакты</a></div>
+          <div><h5>Соцсети</h5><a href="#" data-hover>Behance</a><a href="#" data-hover>Instagram</a><a href="#" data-hover>Telegram</a></div>
+          <div><h5>Связь</h5><a href="vanta-contact.html" data-hover>hello@vanta.studio</a></div>
+        </div>
+      </div>
+      <div class="copy">© 2026 VANTA STUDIO · Москва / удалённо</div>
+    </footer>
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="vanta.js"></script>
+<script>vantaBG();vantaHero('hero3d',{color:0x8f6bff,accent:0xc8ff4d});vantaParallax();vantaTilt('.pcard',7);</script>
+</body>
+</html>

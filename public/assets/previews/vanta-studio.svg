@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" font-family="Helvetica,Arial,sans-serif">
+  <defs>
+    <linearGradient id="vbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a0a12"/><stop offset="0.6" stop-color="#0c0c16"/><stop offset="1" stop-color="#161033"/>
+    </linearGradient>
+    <radialGradient id="vglow" cx="0.72" cy="0.32" r="0.5">
+      <stop offset="0" stop-color="#8f6bff" stop-opacity="0.55"/><stop offset="1" stop-color="#8f6bff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="300" fill="url(#vbg)"/>
+  <rect width="480" height="300" fill="url(#vglow)"/>
+  <!-- neon orbit shape -->
+  <g transform="translate(348 132)" fill="none">
+    <ellipse rx="92" ry="40" transform="rotate(-24)" stroke="#5b5bff" stroke-width="3" opacity="0.85"/>
+    <ellipse rx="92" ry="40" transform="rotate(28)" stroke="#8f6bff" stroke-width="3" opacity="0.7"/>
+    <circle r="30" fill="#8f6bff" opacity="0.18"/>
+    <circle r="30" stroke="#c8ff4d" stroke-width="2" opacity="0.9"/>
+    <circle cx="64" cy="-30" r="5" fill="#c8ff4d"/>
+    <circle cx="-70" cy="34" r="4" fill="#ff5c7a"/>
+  </g>
+  <text x="40" y="150" font-size="58" font-weight="700" letter-spacing="2" fill="#f4f3ff">VAN<tspan fill="#c8ff4d">T</tspan>A</text>
+  <text x="42" y="185" font-size="15" letter-spacing="3" fill="#8d8aa6">СТУДИЯ 3D-ДИЗАЙНА · БРЕНДИНГ</text>
+  <g transform="translate(42 214)" font-size="11" letter-spacing="1" fill="#c8ff4d">
+    <rect x="0" y="0" width="78" height="24" rx="12" fill="none" stroke="#5b5bff" stroke-opacity="0.5"/>
+    <text x="14" y="16">3D · WebGL</text>
+    <rect x="90" y="0" width="78" height="24" rx="12" fill="none" stroke="#5b5bff" stroke-opacity="0.5"/>
+    <text x="104" y="16">4 страницы</text>
+  </g>
+</svg>

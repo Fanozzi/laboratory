@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101a24"/><stop offset="0.55" stop-color="#1f4d5a"/><stop offset="1" stop-color="#19e3ff"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9af4ff" stop-opacity="0.8"/><stop offset="1" stop-color="#9af4ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="720" height="720" fill="url(#bg)"/>
+  <circle cx="360" cy="350" r="240" fill="url(#glow)"/>
+  <!-- energy waves -->
+  <g fill="none" stroke="#19e3ff" stroke-width="4" opacity="0.55" stroke-linecap="round">
+    <path d="M40 470 Q140 400 240 470 T440 470 T640 470"/>
+    <path d="M40 510 Q140 440 240 510 T440 510 T640 510" opacity="0.6"/>
+  </g>
+  <!-- lightning bolt -->
+  <polygon points="400,140 250,400 350,400 300,580 470,300 360,300 430,140"
+           fill="#c8ff4d" stroke="#eaffb0" stroke-width="5" stroke-linejoin="round"/>
+  <text x="360" y="660" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="34" font-weight="700" letter-spacing="4" fill="#fff" opacity="0.92">FLUX</text>
+</svg>

@@ -2,24 +2,53 @@
   --scroll-progress: 0;
   --depth-shift: 34px;
   --depth-tilt: 7deg;
-  --depth-opacity: 0.72;
   --depth-z: 0px;
+  --section-depth-shift: 58px;
+  --section-depth-tilt: 6deg;
+  --preview-depth-shift: 14px;
+  --preview-parallax: 0px;
 }
 
-.project-card,
-.timeline-item,
-.contact-panel {
+.story-section {
+  perspective: 1400px;
+  transform-style: preserve-3d;
+}
+
+.story-section::before {
+  transform:
+    translateY(var(--section-depth-shift))
+    rotateX(var(--section-depth-tilt))
+    skewY(-6deg)
+    scaleX(1.08);
+  transition: transform 360ms ease;
+  will-change: transform;
+}
+
+.project-grid,
+.timeline-list {
+  perspective: 1400px;
+  transform-style: preserve-3d;
+}
+
+.project-card {
   --hover-y: 0px;
   --hover-rotate-x: 0deg;
   --hover-rotate-y: 0deg;
-  opacity: var(--depth-opacity);
-  transform:
-    translateY(calc(var(--depth-shift) + var(--hover-y)))
-    translateZ(var(--depth-z))
-    rotateX(calc(var(--depth-tilt) + var(--hover-rotate-x)))
-    rotateY(var(--hover-rotate-y));
-  transition: opacity 220ms ease, transform 220ms ease, border-color 180ms ease, box-shadow 180ms ease;
-  will-change: opacity, transform;
+  --card-lift: 0px;
+  transform: none;
+  will-change: auto;
+}
+
+.timeline-item,
+.contact-panel {
+  --card-lift: 0px;
+  transform: none;
+}
+
+.project-card .project-preview {
+  transform: translateZ(calc(34px + var(--card-lift))) translateY(var(--preview-depth-shift));
+  transition: transform 260ms ease, box-shadow 180ms ease;
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -36,10 +65,11 @@
   }
 
   .project-card,
+  .project-card .project-preview,
   .timeline-item,
+  .story-section,
   .contact-panel {
     animation: none;
-    opacity: 1;
     transform: none;
   }
 

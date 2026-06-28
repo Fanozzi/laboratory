@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { lerp } from '../lib/scroll';
 import { canUseWebGL } from '../lib/webgl';
 import { createLabObject } from './createLabObject';
+import { getScrollScenePalette, type ScrollScenePalette } from './scrollPalette';
 import { sceneTheme } from './sceneTheme';
 
 export type ThreeSceneProps = {
@@ -23,6 +24,58 @@ export function shouldPreserveDrawingBuffer(
     qaCanvasBufferEnabled &&
     new URLSearchParams(window.location.search).get('qaCanvasBuffer') === '1'
   );
+}
+
+function copyColor(target: THREE.Color, source: THREE.Color) {
+  const targetColor = target as unknown as { r: number; g: number; b: number };
+  const sourceColor = source as unknown as { r: number; g: number; b: number };
+  targetColor.r = sourceColor.r;
+  targetColor.g = sourceColor.g;
+  targetColor.b = sourceColor.b;
+}
+
+function applyMaterialPalette(material: THREE.Material, objectName: string, palette: ScrollScenePalette) {
+  const colorMaterial = material as THREE.Material & {
+    color?: THREE.Color;
+    emissive?: THREE.Color;
+    opacity?: number;
+  };
+
+  if (objectName === 'glowing-orange-core') {
+    if (colorMaterial.color) copyColor(colorMaterial.color, palette.core);
+    if (colorMaterial.emissive) copyColor(colorMaterial.emissive, palette.ember);
+    return;
+  }
+
+  if (objectName === 'glass-orbit-shell') {
+    if (colorMaterial.color) copyColor(colorMaterial.color, palette.glass);
+    if (colorMaterial.emissive) copyColor(colorMaterial.emissive, palette.shadow);
+    return;
+  }
+
+  if (objectName === 'amber-shadow-cloud') {
+    if (colorMaterial.color) copyColor(colorMaterial.color, palette.shadow);
+    colorMaterial.opacity = palette.cloudOpacity;
+    return;
+  }
+
+  if (objectName.startsWith('soft-orange-orbit') || objectName.startsWith('warm-spark')) {
+    if (colorMaterial.color) copyColor(colorMaterial.color, palette.ember);
+  }
+}
+
+function applyLabPalette(labObject: THREE.Group, palette: ScrollScenePalette) {
+  labObject.traverse((child) => {
+    const material = (child as THREE.Object3D & {
+      material?: THREE.Material | THREE.Material[];
+    }).material;
+
+    if (Array.isArray(material)) {
+      material.forEach((entry) => applyMaterialPalette(entry, child.name, palette));
+    } else if (material) {
+      applyMaterialPalette(material, child.name, palette);
+    }
+  });
 }
 
 export function ThreeScene({
@@ -72,6 +125,9 @@ export function ThreeScene({
     let scene: THREE.Scene | null = null;
     let camera: THREE.PerspectiveCamera | null = null;
     let labObject: THREE.Group | null = null;
+    let keyLight: THREE.PointLight | null = null;
+    let shadowLight: THREE.PointLight | null = null;
+    let rimLight: THREE.DirectionalLight | null = null;
     let running = true;
     let disposed = false;
     let animationFrame = 0;
@@ -133,10 +189,34 @@ export function ThreeScene({
 
       try {
         const currentScrollProgress = scrollProgressRef.current;
-        labObject.rotation.x = -0.26 + pointer.y + lerp(0, 0.48, currentScrollProgress);
-        labObject.rotation.y = frame + pointer.x + lerp(0, 1.2, currentScrollProgress);
-        labObject.position.y = lerp(0.1, -0.55, currentScrollProgress);
-        camera.position.z = lerp(6.2, 4.6, currentScrollProgress);
+        const palette = getScrollScenePalette(currentScrollProgress);
+        applyLabPalette(labObject, palette);
+        if (scene.fog) {
+          copyColor((scene.fog as THREE.Fog & { color: THREE.Color }).color, palette.background);
+        }
+        if (keyLight) {
+          const light = keyLight as THREE.PointLight & { color: THREE.Color; intensity: number };
+          copyColor(light.color, palette.ember);
+          light.intensity = palette.keyIntensity;
+        }
+        if (shadowLight) {
+          const light = shadowLight as THREE.PointLight & { color: THREE.Color; intensity: number };
+          copyColor(light.color, palette.shadow);
+          light.intensity = palette.shadowIntensity;
+        }
+        if (rimLight) {
+          const light = rimLight as THREE.DirectionalLight & {
+            color: THREE.Color;
+            intensity: number;
+          };
+          copyColor(light.color, palette.core);
+          light.intensity = palette.rimIntensity;
+        }
+        labObject.rotation.x = -0.18 + pointer.y + lerp(0, 0.42, currentScrollProgress);
+        labObject.rotation.y = frame * 0.7 + pointer.x + lerp(0, 1.05, currentScrollProgress);
+        labObject.rotation.z = Math.sin(frame * 0.58) * 0.08;
+        labObject.position.y = lerp(0.12, -0.52, currentScrollProgress);
+        camera.position.z = lerp(6.6, 4.8, currentScrollProgress);
         renderer.render(scene, camera);
       } catch {
         disposeScene();
@@ -163,20 +243,24 @@ export function ThreeScene({
         0.1,
         100
       );
-      camera.position.set(0, 0.6, 6.2);
+      camera.position.set(0, 0.45, 6.6);
 
       labObject = createLabObject();
       scene.add(labObject);
 
-      const keyLight = new THREE.PointLight(sceneTheme.orange, 3.2, 9);
-      keyLight.position.set(2.8, 2.2, 3.5);
+      keyLight = new THREE.PointLight(sceneTheme.orange, 4.8, 10);
+      keyLight.position.set(2.9, 2.1, 3.3);
       scene.add(keyLight);
 
-      const coolLight = new THREE.DirectionalLight(sceneTheme.glass, 1.8);
-      coolLight.position.set(-3, 2, 4);
-      scene.add(coolLight);
+      shadowLight = new THREE.PointLight(sceneTheme.orangeShadow, 2.8, 8);
+      shadowLight.position.set(-2.4, -1.4, 2.1);
+      scene.add(shadowLight);
 
-      const ambient = new THREE.AmbientLight(sceneTheme.metal, 0.55);
+      rimLight = new THREE.DirectionalLight(sceneTheme.ember, 1.2);
+      rimLight.position.set(-3, 2.8, 4);
+      scene.add(rimLight);
+
+      const ambient = new THREE.AmbientLight(sceneTheme.metal, 0.42);
       scene.add(ambient);
 
       resize();
@@ -196,14 +280,14 @@ export function ThreeScene({
     return (
       <div
         className="scene-fallback"
-        aria-label="Static glass lab background"
+        aria-label="Статичный стеклянный фон лаборатории"
         style={{ '--scroll-progress': fallbackScrollProgress } as CSSProperties}
       />
     );
   }
 
   return (
-    <div className="scene-layer" aria-label="Interactive 3D glass lab scene">
+    <div className="scene-layer" aria-label="Интерактивная 3D-сцена лаборатории">
       <canvas ref={canvasRef} className="three-canvas" />
     </div>
   );

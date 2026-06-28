@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VANTA — Студия</title>
+<link rel="stylesheet" href="vanta.css">
+<style>
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+  .split .vis{aspect-ratio:1;border-radius:16px;overflow:hidden;position:relative;
+    background:radial-gradient(120% 120% at 50% 0%,rgba(50,44,86,.30),rgba(8,8,14,.45));
+    border:1px solid rgba(143,107,255,.28);
+    box-shadow:0 30px 90px rgba(0,0,0,.5),inset 0 0 70px rgba(143,107,255,.10);
+    backdrop-filter:blur(2px)}
+  .split .vis::after{content:'';position:absolute;inset:0;border-radius:16px;pointer-events:none;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
+  .split .vis canvas{display:block}
+  .split>div:last-child{background:rgba(9,9,15,.55);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:38px}
+  .split h2{font-size:clamp(30px,4.4vw,56px);margin-bottom:24px}
+  .split p{color:var(--muted);font-size:17px;line-height:1.9;margin-bottom:18px}
+  @media(max-width:860px){.split{grid-template-columns:1fr;gap:40px}}
+
+  .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0;border-top:1px solid var(--line);margin-top:60px}
+  .num-c{padding:44px 24px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);background:rgba(9,9,15,.5);backdrop-filter:blur(8px)}
+  .num-c .v{font-size:clamp(44px,6vw,80px);font-weight:700;letter-spacing:-2px;
+    background:linear-gradient(120deg,var(--elec2),var(--acid));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .num-c .l{color:var(--muted);font-size:14px;margin-top:8px}
+
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0;border-top:1px solid var(--line);margin-top:56px}
+  .step{padding:46px 30px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);position:relative;overflow:hidden;transition:.5s;background:rgba(9,9,15,.5);backdrop-filter:blur(8px)}
+  .step::before{content:'';position:absolute;inset:0;background:var(--rose);transform:translateY(101%);transition:transform .55s cubic-bezier(.2,.8,.2,1);z-index:-1}
+  .step:hover::before{transform:translateY(0)}
+  .step:hover{color:#fff;border-color:transparent}
+  .step .si{font-size:12px;color:var(--acid)}
+  .step h4{font-size:25px;margin:16px 0 12px}
+  .step p{color:var(--muted);font-size:15px;line-height:1.7;transition:.4s}
+  .step:hover p{color:rgba(255,255,255,.9)}
+
+  .team{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:56px}
+  .member{aspect-ratio:4/5;border-radius:6px;overflow:hidden;position:relative;display:flex;align-items:flex-end;
+    transform-style:preserve-3d;transition:transform .2s ease}
+  .member .fill{position:absolute;inset:0;z-index:-2;transition:transform .9s cubic-bezier(.2,.8,.2,1);filter:grayscale(1) contrast(1.05)}
+  .member:hover .fill{transform:scale(1.07);filter:grayscale(0)}
+  .member::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(6,6,8,.9),transparent 65%)}
+  .member .mi{padding:22px;transform:translateZ(40px)}
+  .member .mi h4{font-size:21px}
+  .member .mi p{font-size:13px;color:var(--acid);letter-spacing:1px;margin-top:4px}
+</style>
+</head>
+<body>
+  <div class="cursor"></div><div class="cursor-ring"></div>
+  <canvas id="bg3d"></canvas>
+  <div class="veil"></div>
+  <div class="grain"></div>
+
+  <div class="content">
+    <nav>
+      <div class="brand"><a href="vanta-home.html" data-hover>VAN<i>T</i>A</a></div>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Открыть меню" title="Открыть меню">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-links" id="site-nav">
+        <a href="vanta-home.html" data-hover>Главная</a>
+        <a href="vanta-works.html" data-hover>Работы</a>
+        <a href="vanta-studio.html" class="active" data-hover>Студия</a>
+        <a href="vanta-contact.html" data-hover>Контакты</a>
+      </div>
+    </nav>
+
+    <header class="page-hero">
+      <div class="eyebrow" data-depth="0.25">О нас — с 2018</div>
+      <h1 data-depth="0.6">Сту<span class="out">ди</span>я</h1>
+      <p data-depth="0.4">Небольшая команда дизайнеров, 3D-художников и разработчиков. Мы делаем мало проектов, но глубоко.</p>
+    </header>
+
+    <section>
+      <div class="split">
+        <div class="vis rv"><canvas id="orb"></canvas></div>
+        <div class="rv">
+          <div class="eyebrow" style="margin-bottom:18px">Философия</div>
+          <h2>Объём — это не эффект, а способ думать</h2>
+          <p>Мы не добавляем 3D «сверху». Мы с самого начала проектируем бренд как объект: как он живёт в пространстве, как ловит свет, как двигается.</p>
+          <p>Такой подход даёт айдентику, которую невозможно скопировать плоско — она существует в глубине.</p>
+        </div>
+      </div>
+
+      <div class="nums">
+        <div class="num-c"><div class="v" data-count="120">0</div><div class="l">проектов выпущено</div></div>
+        <div class="num-c"><div class="v" data-count="8">0</div><div class="l">лет студии</div></div>
+        <div class="num-c"><div class="v" data-count="14">0</div><div class="l">наград индустрии</div></div>
+        <div class="num-c"><div class="v" data-count="6">0</div><div class="l">человек в команде</div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="eyebrow rv">Процесс</div>
+      <h2 class="rv" style="font-size:clamp(28px,4vw,52px);margin-top:14px">Как мы работаем</h2>
+      <div class="steps">
+        <div class="step" data-hover><div class="si">01</div><h4>Бриф</h4><p>Погружаемся в бизнес, аудиторию и цели. Без этого не рисуем ни пикселя.</p></div>
+        <div class="step" data-hover><div class="si">02</div><h4>Концепт</h4><p>Предлагаем 2–3 направления с настроением, формой и движением.</p></div>
+        <div class="step" data-hover><div class="si">03</div><h4>Продакшн</h4><p>Моделируем, анимируем и собираем все носители в единой системе.</p></div>
+        <div class="step" data-hover><div class="si">04</div><h4>Запуск</h4><p>Отдаём файлы, гайдлайны и поддерживаем при внедрении.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="eyebrow rv">Команда</div>
+      <h2 class="rv" style="font-size:clamp(28px,4vw,52px);margin-top:14px">Кто это делает</h2>
+      <div class="team">
+        <div class="member" data-hover><div class="fill" style="background:url('person-lena.svg') center/cover no-repeat"></div><div class="mi"><h4>Лена Ким</h4><p>Креативный директор</p></div></div>
+        <div class="member" data-hover><div class="fill" style="background:url('person-mark.svg') center/cover no-repeat"></div><div class="mi"><h4>Марк Соколов</h4><p>3D-художник</p></div></div>
+        <div class="member" data-hover><div class="fill" style="background:url('person-dina.svg') center/cover no-repeat"></div><div class="mi"><h4>Дина Орлова</h4><p>Арт-директор</p></div></div>
+        <div class="member" data-hover><div class="fill" style="background:url('person-ilya.svg') center/cover no-repeat"></div><div class="mi"><h4>Илья Гущин</h4><p>Веб-разработчик</p></div></div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="foot">
+        <div class="big">Сработаемся?</div>
+        <div class="cols">
+          <div><h5>Навигация</h5><a href="vanta-home.html" data-hover>Главная</a><a href="vanta-works.html" data-hover>Работы</a><a href="vanta-contact.html" data-hover>Контакты</a></div>
+          <div><h5>Связь</h5><a href="vanta-contact.html" data-hover>hello@vanta.studio</a></div>
+        </div>
+      </div>
+      <div class="copy">© 2026 VANTA STUDIO</div>
+    </footer>
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="vanta.js"></script>
+<script>
+  vantaBG({count:5});
+  vantaParallax();
+  vantaTilt('.member',7);
+
+  /* studio panel orb */
+  (function(){
+    if(!window.THREE)return;
+    const canvas=document.getElementById('orb');const wrap=canvas.parentElement;
+    const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+    const scene=new THREE.Scene();
+    let w=wrap.clientWidth,h=wrap.clientHeight;
+    const camera=new THREE.PerspectiveCamera(45,w/h,.1,100);camera.position.z=5;renderer.setSize(w,h);
+    const geo=new THREE.IcosahedronGeometry(1.6,1);
+    const mat=new THREE.MeshStandardMaterial({color:0x8f6bff,roughness:.25,metalness:.7,
+      emissive:0x1a1240,emissiveIntensity:.5,wireframe:true});
+    const core=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15,0),
+      new THREE.MeshStandardMaterial({color:0xc8ff4d,roughness:.3,metalness:.6,emissive:0x3a4d10,emissiveIntensity:.4}));
+    const shell=new THREE.Mesh(geo,mat);scene.add(shell);scene.add(core);
+    scene.add(new THREE.AmbientLight(0xffffff,.4));
+    const l1=new THREE.PointLight(0x5b5bff,2.6,40);l1.position.set(5,5,6);scene.add(l1);
+    const l2=new THREE.PointLight(0xc8ff4d,1.6,40);l2.position.set(-5,-4,4);scene.add(l2);
+    let hx=0,hy=0;
+    wrap.addEventListener('mousemove',e=>{const r=wrap.getBoundingClientRect();hx=(e.clientX-r.left)/r.width-.5;hy=(e.clientY-r.top)/r.height-.5;});
+    const clock=new THREE.Clock();
+    (function loop(){const t=clock.getElapsedTime();
+      shell.rotation.y=t*.3+hx*1.2;shell.rotation.x=t*.12+hy*1.2;
+      core.rotation.y=-t*.5;core.rotation.x=t*.2;
+      renderer.render(scene,camera);requestAnimationFrame(loop);})();
+    addEventListener('resize',()=>{w=wrap.clientWidth;h=wrap.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);});
+  })();
+
+  /* counters */
+  (function(){
+    function run(el){const target=+el.dataset.count;let cur=0;const step=target/55;
+      const t=setInterval(()=>{cur+=step;if(cur>=target){cur=target;clearInterval(t);}el.textContent=Math.floor(cur);},22);}
+    const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){run(en.target);io.unobserve(en.target);}}),{threshold:.5});
+    document.querySelectorAll('[data-count]').forEach(el=>io.observe(el));
+  })();
+</script>
+</body>
+</html>

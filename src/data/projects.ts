@@ -11,54 +11,65 @@ export type PortfolioProject = {
   featured: boolean;
 };
 
+export const statusLabels: Record<ProjectStatus, string> = {
+  live: 'Опубликовано',
+  draft: 'В разработке',
+  experiment: 'Эксперимент'
+};
+
+const withBase = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;
+
 export const projects: PortfolioProject[] = [
   {
-    id: 'glass-portfolio',
-    title: 'Glass Portfolio',
-    description: 'The main cinematic portfolio shell for collecting websites and experiments.',
-    tags: ['portfolio', 'three-js', 'glass'],
-    href: '/',
-    preview: '/assets/previews/glass-portfolio.svg',
-    status: 'draft',
+    id: 'vanta-studio',
+    title: 'VANTA Studio',
+    description:
+      'Сайт студии 3D-дизайна и брендинга: четыре страницы с WebGL-фоном, неоновыми фигурами, кастомным курсором и параллаксом.',
+    tags: ['3D', 'брендинг', 'веб', 'WebGL'],
+    href: withBase('/sites/vanta-studio/vanta-home.html'),
+    preview: withBase('/assets/previews/vanta-studio.svg'),
+    status: 'live',
     featured: true
   },
   {
-    id: 'project-lab',
-    title: 'Project Lab',
-    description: 'A technical lab page for tools, code sketches, and interface prototypes.',
-    tags: ['lab', 'tools', 'interface'],
-    href: '/projects/project-lab',
-    preview: '/assets/previews/project-lab.svg',
-    status: 'experiment',
+    id: 'skillverse',
+    title: 'Skillverse',
+    description:
+      'Лендинг онлайн-школы цифровых профессий: неоновый 3D-фон, карточки курсов с 3D-наклоном и анимированные счётчики.',
+    tags: ['лендинг', 'онлайн-курсы', '3D'],
+    href: withBase('/sites/skillverse-kursy/index.html'),
+    preview: withBase('/assets/previews/skillverse.svg'),
+    status: 'live',
     featured: true
   },
   {
-    id: 'showcase-wall',
-    title: 'Showcase Wall',
-    description: 'A bold visual wall for standalone websites and community-facing work.',
-    tags: ['showcase', 'web-design', 'gallery'],
-    href: '/projects/showcase-wall',
-    preview: '/assets/previews/showcase-wall.svg',
-    status: 'draft',
+    id: 'atelier-kraft',
+    title: 'Atelier Kraft',
+    description:
+      'Магазин одежды ручной работы: тёплая земляная палитра, кастомный курсор, 3D-ленты на фоне и магнитные кнопки.',
+    tags: ['e-commerce', 'мода', 'ручная работа'],
+    href: withBase('/sites/atelier-kraft/index.html'),
+    preview: withBase('/assets/previews/atelier-kraft.svg'),
+    status: 'live',
     featured: true
   },
   {
     id: 'motion-study',
-    title: 'Motion Study',
-    description: 'Small scroll and transition experiments for refining cinematic motion.',
-    tags: ['motion', 'scroll', 'prototype'],
-    href: '/projects/motion-study',
-    preview: '/assets/previews/motion-study.svg',
+    title: 'Исследование движения',
+    description: 'Небольшие эксперименты со скроллом и переходами для точной кинематографичной динамики.',
+    tags: ['motion', 'scroll', 'прототип'],
+    href: withBase('/projects/motion-study'),
+    preview: withBase('/assets/previews/motion-study.svg'),
     status: 'experiment',
     featured: false
   },
   {
     id: 'warm-edge-system',
-    title: 'Warm Edge System',
-    description: 'A design-system sketch for soft orange edge-light on dark glass surfaces.',
-    tags: ['design-system', 'color', 'glass'],
-    href: '/projects/warm-edge-system',
-    preview: '/assets/previews/warm-edge-system.svg',
+    title: 'Система теплой подсветки',
+    description: 'Набросок дизайн-системы для мягкого оранжевого света на темном стекле.',
+    tags: ['дизайн-система', 'цвет', 'glass'],
+    href: withBase('/projects/warm-edge-system'),
+    preview: withBase('/assets/previews/warm-edge-system.svg'),
     status: 'experiment',
     featured: false
   }

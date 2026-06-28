@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VANTA — Контакты</title>
+<link rel="stylesheet" href="vanta.css">
+<style>
+  .c-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+  .c-grid>div{background:rgba(9,9,15,.5);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:38px}
+  @media(max-width:860px){.c-grid{grid-template-columns:1fr;gap:48px}}
+  .c-grid h2{font-size:clamp(28px,4vw,52px);margin-bottom:22px}
+  .field{margin-bottom:26px}
+  .field label{display:block;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .field input,.field textarea{width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);
+    color:var(--ink);font-size:18px;padding:12px 0;outline:none;transition:.3s;font-family:inherit}
+  .field input:focus,.field textarea:focus{border-color:var(--acid)}
+  .field textarea{resize:vertical;min-height:90px}
+  .tags{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .tag{padding:10px 18px;border:1px solid var(--line);border-radius:999px;font-size:13px;cursor:none;transition:.3s;user-select:none}
+  .tag:hover{border-color:var(--acid)}
+  .tag.on{background:var(--acid);color:#060608;border-color:var(--acid)}
+  .magnet{display:inline-block;margin-top:14px}
+  .info-row{padding:22px 0;border-bottom:1px solid var(--line)}
+  .info-row .k{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .info-row .v{font-size:clamp(20px,2.4vw,30px);transition:.3s}
+  .info-row a.v:hover{color:var(--acid)}
+  .big-mail{display:block;margin-top:60px;font-size:clamp(30px,6vw,78px);font-weight:700;letter-spacing:-2px;
+    -webkit-text-stroke:1px var(--ink);color:transparent;transition:.4s}
+  .big-mail:hover{color:var(--acid);-webkit-text-stroke:1px var(--acid)}
+  .ok{margin-top:18px;color:var(--acid);font-size:15px;opacity:0;transition:.4s}
+  .ok.show{opacity:1}
+</style>
+</head>
+<body>
+  <div class="cursor"></div><div class="cursor-ring"></div>
+  <canvas id="bg3d"></canvas>
+  <div class="veil"></div>
+  <div class="grain"></div>
+
+  <div class="content">
+    <nav>
+      <div class="brand"><a href="vanta-home.html" data-hover>VAN<i>T</i>A</a></div>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Открыть меню" title="Открыть меню">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-links" id="site-nav">
+        <a href="vanta-home.html" data-hover>Главная</a>
+        <a href="vanta-works.html" data-hover>Работы</a>
+        <a href="vanta-studio.html" data-hover>Студия</a>
+        <a href="vanta-contact.html" class="active" data-hover>Контакты</a>
+      </div>
+    </nav>
+
+    <header class="page-hero">
+      <div class="eyebrow" data-depth="0.25">Давай поговорим</div>
+      <h1 data-depth="0.6">Кон<span class="out">так</span>ты</h1>
+      <p data-depth="0.4">Расскажи про задачу — ответим в течение дня и предложим, как сделать её объёмной.</p>
+    </header>
+
+    <section>
+      <div class="c-grid">
+        <div class="rv">
+          <h2>Бриф проекта</h2>
+          <form id="form" onsubmit="event.preventDefault();document.getElementById('ok').classList.add('show');this.reset();document.querySelectorAll('.tag').forEach(t=>t.classList.remove('on'));">
+            <div class="field"><label>Имя</label><input type="text" required placeholder="Как к вам обращаться"></div>
+            <div class="field"><label>Почта</label><input type="email" required placeholder="you@company.com"></div>
+            <div class="field">
+              <label>Что нужно</label>
+              <div class="tags">
+                <span class="tag" data-hover>Брендинг</span>
+                <span class="tag" data-hover>3D-визуал</span>
+                <span class="tag" data-hover>Моушн</span>
+                <span class="tag" data-hover>Сайт</span>
+              </div>
+            </div>
+            <div class="field"><label>О проекте</label><textarea placeholder="Пара слов о задаче, сроках и бюджете"></textarea></div>
+            <div class="magnet" id="magnet"><button class="btn mag-t" type="submit" data-hover><span>Отправить бриф</span></button></div>
+            <div class="ok" id="ok">Спасибо! Бриф отправлен — мы на связи.</div>
+          </form>
+        </div>
+
+        <div class="rv">
+          <h2>Координаты</h2>
+          <div class="info-row"><div class="k">Почта</div><a class="v" href="#" data-hover>hello@vanta.studio</a></div>
+          <div class="info-row"><div class="k">Телефон</div><a class="v" href="#" data-hover>+7 999 000-00-00</a></div>
+          <div class="info-row"><div class="k">Студия</div><div class="v">Москва, Дизайн-завод</div></div>
+          <div class="info-row"><div class="k">Соцсети</div><div class="v" style="font-size:18px"><a href="#" data-hover>Behance</a> · <a href="#" data-hover>Instagram</a> · <a href="#" data-hover>Telegram</a></div></div>
+          <a href="#" class="big-mail" data-hover>Напиши нам</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="foot">
+        <div class="big">VANTA<br>STUDIO</div>
+        <div class="cols">
+          <div><h5>Навигация</h5><a href="vanta-home.html" data-hover>Главная</a><a href="vanta-works.html" data-hover>Работы</a><a href="vanta-studio.html" data-hover>Студия</a></div>
+          <div><h5>Связь</h5><a href="#" data-hover>hello@vanta.studio</a></div>
+        </div>
+      </div>
+      <div class="copy">© 2026 VANTA STUDIO · Москва / удалённо</div>
+    </footer>
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="vanta.js"></script>
+<script>
+  vantaBG({count:6});
+  vantaParallax();
+  vantaMagnet('#magnet');
+  document.querySelectorAll('.tag').forEach(t=>t.addEventListener('click',()=>t.classList.toggle('on')));
+</script>
+</body>
+</html>

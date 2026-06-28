@@ -1,11 +1,11 @@
 export function NavBar() {
   return (
-    <nav className="nav-bar" aria-label="Portfolio sections">
-      <a href="#top">Lab</a>
-      <a href="#featured">Projects</a>
-      <a href="#experiments">Experiments</a>
-      <a href="#about">About</a>
-      <a href="#contact">Contact</a>
+    <nav className="nav-bar" aria-label="Разделы портфолио">
+      <a href="#top">Лаборатория</a>
+      <a href="#featured">Проекты</a>
+      <a href="#experiments">Эксперименты</a>
+      <a href="#about">Обо мне</a>
+      <a href="#contact">Контакты</a>
     </nav>
   );
 }

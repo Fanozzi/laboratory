@@ -41,7 +41,7 @@ beforeEach(() => {
 test('renders fallback when WebGL is unavailable', () => {
   render(<ThreeScene scrollProgress={0.2} reducedMotion={false} forceFallback />);
 
-  expect(screen.getByLabelText('Static glass lab background')).toBeInTheDocument();
+  expect(screen.getByLabelText('Статичный стеклянный фон лаборатории')).toBeInTheDocument();
 });
 
 test('preserves the drawing buffer only when the QA env flag and query are both enabled', () => {
@@ -59,7 +59,7 @@ test('preserves the drawing buffer only when the QA env flag and query are both 
 test('keeps reduced-motion fallback static', () => {
   render(<ThreeScene scrollProgress={0.8} reducedMotion forceWebGL />);
 
-  expect(screen.getByLabelText('Static glass lab background')).toHaveStyle({
+  expect(screen.getByLabelText('Статичный стеклянный фон лаборатории')).toHaveStyle({
     '--scroll-progress': '0'
   });
 });
@@ -80,7 +80,7 @@ test('renders canvas shell when WebGL is available', () => {
 
     render(<ThreeScene scrollProgress={0.2} reducedMotion={false} forceWebGL />);
 
-    expect(screen.getByLabelText('Interactive 3D glass lab scene')).toBeInTheDocument();
+    expect(screen.getByLabelText('Интерактивная 3D-сцена лаборатории')).toBeInTheDocument();
   } finally {
     Object.defineProperty(globalThis, 'WebGLRenderingContext', {
       configurable: true,
@@ -128,8 +128,8 @@ test('falls back when the WebGL renderer throws at runtime', () => {
 
     render(<ThreeScene scrollProgress={0.2} reducedMotion={false} forceWebGL />);
 
-    expect(screen.getByLabelText('Static glass lab background')).toBeInTheDocument();
-    expect(screen.queryByLabelText('Interactive 3D glass lab scene')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Статичный стеклянный фон лаборатории')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Интерактивная 3D-сцена лаборатории')).not.toBeInTheDocument();
   } finally {
     Object.defineProperty(globalThis, 'WebGLRenderingContext', {
       configurable: true,
@@ -187,8 +187,8 @@ test('falls back when the first animation render throws', () => {
       render(<ThreeScene scrollProgress={0.2} reducedMotion={false} forceWebGL />);
     }).not.toThrow();
 
-    expect(screen.getByLabelText('Static glass lab background')).toBeInTheDocument();
-    expect(screen.queryByLabelText('Interactive 3D glass lab scene')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Статичный стеклянный фон лаборатории')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Интерактивная 3D-сцена лаборатории')).not.toBeInTheDocument();
   } finally {
     Object.defineProperty(globalThis, 'WebGLRenderingContext', {
       configurable: true,
@@ -225,8 +225,8 @@ test('falls back when forceWebGL cannot create a runtime WebGL context', () => {
 
     render(<ThreeScene scrollProgress={0.2} reducedMotion={false} forceWebGL />);
 
-    expect(screen.getByLabelText('Static glass lab background')).toBeInTheDocument();
-    expect(screen.queryByLabelText('Interactive 3D glass lab scene')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Статичный стеклянный фон лаборатории')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Интерактивная 3D-сцена лаборатории')).not.toBeInTheDocument();
   } finally {
     Object.defineProperty(globalThis, 'WebGLRenderingContext', {
       configurable: true,

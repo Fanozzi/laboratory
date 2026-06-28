@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16241a"/><stop offset="0.55" stop-color="#3a5a2c"/><stop offset="1" stop-color="#c8ff4d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.55">
+      <stop offset="0" stop-color="#eaffb0" stop-opacity="0.8"/><stop offset="1" stop-color="#eaffb0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="720" height="720" fill="url(#bg)"/>
+  <circle cx="360" cy="370" r="250" fill="url(#glow)"/>
+  <!-- sneaker silhouette -->
+  <g transform="translate(110 250)">
+    <path d="M30 230 C20 150 70 120 130 120 C160 70 220 40 300 70 L330 120 C400 130 470 150 500 200 C515 225 510 250 470 255 L60 255 C38 255 32 245 30 230 Z"
+          fill="#0f1a0c" stroke="#c8ff4d" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M150 120 C175 95 215 80 260 90 L280 120 Z" fill="#c8ff4d" opacity="0.85"/>
+    <path d="M70 255 L70 290 L470 290 L470 255 Z" fill="#1e3a14"/>
+    <path d="M62 290 L478 290 L478 305 L62 305 Z" fill="#c8ff4d"/>
+    <g stroke="#c8ff4d" stroke-width="6" stroke-linecap="round">
+      <line x1="250" y1="135" x2="320" y2="150"/>
+      <line x1="245" y1="165" x2="330" y2="180"/>
+      <line x1="242" y1="195" x2="335" y2="210"/>
+    </g>
+    <circle cx="430" cy="200" r="10" fill="#c8ff4d"/>
+  </g>
+  <text x="360" y="660" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="34" font-weight="700" letter-spacing="4" fill="#0f1a0c" opacity="0.92">HALO</text>
+</svg>
