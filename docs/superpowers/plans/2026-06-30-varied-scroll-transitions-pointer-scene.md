@@ -16,6 +16,7 @@
 - Положение модели и камеры остаётся постоянным; scroll progress меняет только палитру и освещение.
 - Горизонтальный поворот ограничен примерно ±14°, вертикальный примерно ±9°.
 - Инерция длится около 120–180 мс, после стабилизации самостоятельного движения нет.
+- События `pointerType="touch"` не меняют ориентацию модели; устройства без точного указателя сохраняют базовый поворот.
 - Сохраняются WebGL fallback, `prefers-reduced-motion`, `aria-hidden`, `inert`, mobile layout и GitHub Pages base path `/laboratory/`.
 - Новые runtime-зависимости не добавляются.
 
@@ -319,6 +320,7 @@ let pointerTarget: PointerRotation = { x: 0, y: 0 };
 let pointerCurrent: PointerRotation = { x: 0, y: 0 };
 
 onPointerMove = (event: PointerEvent) => {
+  if (event.pointerType === 'touch') return;
   pointerTarget = pointerToRotation(
     event.clientX,
     event.clientY,
