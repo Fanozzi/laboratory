@@ -60,7 +60,6 @@ export function App() {
       '--slide-z': `${state.translateZ}px`,
       '--slide-rotate-x': `${state.rotateX}deg`,
       '--slide-scale': state.scale,
-      '--slide-blur': `${state.blur}px`,
       pointerEvents: state.active ? 'auto' : 'none'
     } as CSSProperties;
   };

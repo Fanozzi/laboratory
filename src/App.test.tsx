@@ -263,7 +263,8 @@ test('stacks portfolio chapters as sticky layers without hard transition bands',
   expect(baseStyles).not.toContain(
     'linear-gradient(180deg, transparent 0%, rgba(5, 6, 8, 0.72) 48%, transparent 100%)'
   );
-  expect(storyRule).toContain('filter: blur(var(--slide-blur));');
+  expect(storyRule).toContain('filter: none;');
+  expect(storyRule).toContain('will-change: opacity, transform;');
 });
 
 test('gives incoming full-screen chapters a feathered veil over previous copy', () => {

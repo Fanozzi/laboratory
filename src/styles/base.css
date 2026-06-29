@@ -201,10 +201,10 @@ a {
   opacity: var(--slide-opacity);
   visibility: var(--slide-visibility);
   transform: translate3d(0, var(--slide-y), var(--slide-z)) rotateX(var(--slide-rotate-x)) scale(var(--slide-scale));
-  filter: blur(var(--slide-blur));
   transform-origin: center;
   scroll-snap-align: none;
-  will-change: opacity, transform, filter;
+  filter: none;
+  will-change: opacity, transform;
 }
 
 .story-section::after {
