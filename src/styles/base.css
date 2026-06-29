@@ -10,7 +10,10 @@
   --orange-soft: rgba(255, 178, 111, 0.42);
   --orange-shadow: rgba(169, 79, 34, 0.32);
   --blue-reflect: rgba(103, 163, 255, 0.08);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-tech: "Space Mono", ui-monospace, "Cascadia Code", monospace;
+  --font-display: "Unbounded", "Arial Black", sans-serif;
+  font-family: var(--font-body);
 }
 
 * {
@@ -37,6 +40,7 @@ body {
   min-height: 100vh;
   overflow-x: clip;
   color: var(--text);
+  font-family: var(--font-body);
   background:
     radial-gradient(circle at 18% 12%, var(--blue-reflect), transparent 28%),
     radial-gradient(circle at 78% 12%, rgba(255, 178, 111, 0.24), transparent 30%),
@@ -144,6 +148,12 @@ a {
   flex: 0 0 auto;
 }
 
+.brand--ful3ers {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
 .page-shell {
   position: relative;
   z-index: 4;
@@ -227,12 +237,85 @@ a {
   letter-spacing: 0;
 }
 
-h1 {
-  max-width: 780px;
+.hero-title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: min(900px, 100%);
   margin: 0;
-  font-size: clamp(3rem, 9vw, 7.8rem);
-  line-height: 0.92;
   letter-spacing: 0;
+  transform-style: preserve-3d;
+}
+
+.hero-title__tech,
+.hero-title__lab,
+.hero-title__nickname {
+  display: block;
+  max-width: 100%;
+}
+
+.hero-title__tech {
+  color: rgba(246, 247, 251, 0.76);
+  font-family: var(--font-tech);
+  font-size: 5.1rem;
+  font-weight: 700;
+  line-height: 0.88;
+}
+
+.hero-title__lab {
+  margin-top: 0.08em;
+  font-family: var(--font-display);
+  font-size: 5.35rem;
+  font-weight: 600;
+  line-height: 1.02;
+}
+
+.hero-title__nickname {
+  position: relative;
+  margin-top: 0.12em;
+  color: rgba(255, 178, 111, 0.08);
+  font-family: var(--font-display);
+  font-size: 5.9rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 2px var(--orange);
+  text-shadow: 0 0 32px rgba(255, 178, 111, 0.22);
+  transition: color 220ms ease, transform 220ms ease, text-shadow 220ms ease, -webkit-text-fill-color 220ms ease;
+  will-change: transform;
+}
+
+.hero-title__nickname::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -0.08em;
+  left: 0;
+  height: 2px;
+  background: var(--orange);
+  box-shadow: 0 0 18px var(--orange-soft);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms ease;
+}
+
+.hero-title__nickname:hover,
+.hero-title__nickname:focus-visible {
+  color: var(--orange);
+  -webkit-text-fill-color: var(--orange);
+  transform: translate3d(0, -2px, 18px);
+  text-shadow: 0 0 42px rgba(255, 178, 111, 0.42);
+}
+
+.hero-title__nickname:hover::after,
+.hero-title__nickname:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.hero-title__nickname:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 8px;
 }
 
 .hero-copy {
@@ -257,6 +340,12 @@ h1 {
     font-size: 0.84rem;
   }
 
+  .brand--ful3ers {
+    max-width: 100%;
+    padding-inline: 10px;
+    font-size: 0.62rem;
+  }
+
   .story-section {
     padding-inline: 12px;
     padding-top: 132px;
@@ -266,10 +355,39 @@ h1 {
   .hero-copy {
     max-width: 100%;
   }
+
+  .hero-title {
+    width: 100%;
+  }
+
+  .hero-title__tech {
+    font-size: 3.15rem;
+  }
+
+  .hero-title__lab {
+    max-width: 100%;
+    font-size: 2.45rem;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-title__nickname {
+    font-size: 3.55rem;
+    -webkit-text-stroke-width: 1px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   body::before {
     animation: none;
+  }
+
+  .hero-title__nickname,
+  .hero-title__nickname::after {
+    transition: none;
+  }
+
+  .hero-title__nickname:hover,
+  .hero-title__nickname:focus-visible {
+    transform: none;
   }
 }

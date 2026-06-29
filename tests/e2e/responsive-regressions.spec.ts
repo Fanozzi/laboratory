@@ -31,6 +31,39 @@ test('Atelier Kraft keeps its section navigation on mobile', async ({ page }) =>
   await openMobileMenu(page, '/sites/atelier-kraft/index.html', 'Коллекция');
 });
 
+test('Ful3ers title remains readable and clickable at 390px', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/projects/project-lab#top');
+
+  const heading = page.getByRole('heading', { name: '3D лаборатория Ful3ers' });
+  const nickname = page.getByRole('link', { name: 'Ful3ers в Telegram' });
+
+  await expect(heading).toBeVisible();
+  await expect(nickname).toBeVisible();
+  await expect(nickname).toHaveAttribute('href', 'https://t.me/Ful3ers');
+
+  const typography = await page.evaluate(() => {
+    const tech = getComputedStyle(document.querySelector('.hero-title__tech')!);
+    const lab = getComputedStyle(document.querySelector('.hero-title__lab')!);
+    const nicknameStyle = getComputedStyle(document.querySelector('.hero-title__nickname')!);
+
+    return {
+      techFont: tech.fontFamily,
+      labFont: lab.fontFamily,
+      nicknameStroke: nicknameStyle.webkitTextStrokeWidth
+    };
+  });
+
+  expect(typography.techFont).toContain('Space Mono');
+  expect(typography.labFont).toContain('Unbounded');
+  expect(typography.nicknameStroke).not.toBe('0px');
+
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+  );
+  expect(overflow).toBe(false);
+});
+
 test('short desktop viewports keep featured and contact content clear of fixed chrome', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/projects/project-lab');
