@@ -62,6 +62,13 @@ async function waitForSlideActive(page: Page, slide: string) {
   await expect
     .poll(() => slideLocator.evaluate((element) => getComputedStyle(element).pointerEvents))
     .toBe('auto');
+  await expect
+    .poll(() =>
+      slideLocator.evaluate((element) =>
+        Number(getComputedStyle(element).filter.match(/blur\(([\d.]+)px\)/)?.[1] ?? 0),
+      ),
+    )
+    .toBeLessThanOrEqual(0.25);
 }
 
 async function disableWebGL(page: Page) {
@@ -95,7 +102,7 @@ test('desktop renders nonblank 3D scene and portfolio sections', async ({ page }
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/?qaCanvasBuffer=1');
 
-  const heroHeading = page.getByRole('heading', { name: 'Стеклянная 3D-лаборатория проектов' });
+  const heroHeading = page.getByRole('heading', { name: '3D лаборатория Ful3ers' });
   await expect(heroHeading).toBeVisible();
   await expect(page.getByLabel('Интерактивная 3D-сцена лаборатории')).toBeVisible();
   await expectNoHorizontalOverflow(page);
