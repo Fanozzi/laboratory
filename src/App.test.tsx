@@ -14,7 +14,7 @@ test('renders the portfolio shell landmarks', () => {
 
   expect(screen.getByRole('banner')).toBeInTheDocument();
   expect(screen.getByRole('main')).toBeInTheDocument();
-  expect(screen.getByText('Wande Lab')).toBeInTheDocument();
+  expect(screen.getByText('FUL3ERS / 3D LAB')).toBeInTheDocument();
   expect(
     screen.getByText('3 главных проекта и 2 эксперимента уже вращаются в лаборатории.')
   ).toBeInTheDocument();
@@ -23,9 +23,19 @@ test('renders the portfolio shell landmarks', () => {
 test('renders each primary section by accessible heading', () => {
   render(<App />);
 
-  expect(
-    screen.getByRole('heading', { name: 'Стеклянная 3D-лаборатория проектов', hidden: true })
-  ).toBeInTheDocument();
+  const heroHeading = screen.getByRole('heading', {
+    name: '3D лаборатория Ful3ers',
+    hidden: true
+  });
+  const nickname = within(heroHeading).getByRole('link', {
+    name: 'Ful3ers в Telegram',
+    hidden: true
+  });
+
+  expect(heroHeading).toBeInTheDocument();
+  expect(nickname).toHaveAttribute('href', 'https://t.me/Ful3ers');
+  expect(nickname).toHaveAttribute('target', '_blank');
+  expect(nickname).toHaveAttribute('rel', 'noreferrer');
   expect(
     screen.getByRole('heading', { name: 'Отдельные сайты в орбите лаборатории.', hidden: true })
   ).toBeInTheDocument();
@@ -46,9 +56,12 @@ test('renders explicit contact links for portfolio follow-up', () => {
   expect(contactLinks).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'GitHub', hidden: true })).toHaveAttribute(
     'href',
-    'https://github.com/'
+    'https://github.com/Fanozzi'
   );
-  expect(screen.getByRole('link', { name: 'Telegram', hidden: true })).toHaveAttribute('href', 'https://t.me/');
+  expect(screen.getByRole('link', { name: 'Telegram', hidden: true })).toHaveAttribute(
+    'href',
+    'https://t.me/Ful3ers'
+  );
   expect(within(contactLinks).getByRole('link', { name: 'Проекты', hidden: true })).toHaveAttribute(
     'href',
     '#featured'

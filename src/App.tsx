@@ -96,8 +96,8 @@ export function App() {
         </Suspense>
       )}
       <header className="site-header" role="banner">
-        <a className="brand" href="#top">
-          Wande Lab
+        <a className="brand brand--ful3ers" href="#top">
+          FUL3ERS / 3D LAB
         </a>
         <NavBar />
       </header>
@@ -125,7 +125,27 @@ export function App() {
               {...storySlideAttributes(0)}
             >
               <p className="eyebrow">Портфолио в 3D</p>
-              <h1 id="hero-title">Стеклянная 3D-лаборатория проектов</h1>
+              <h1
+                id="hero-title"
+                className="hero-title"
+                aria-label="3D лаборатория Ful3ers"
+              >
+                <span className="hero-title__tech" aria-hidden="true">
+                  3D
+                </span>
+                <span className="hero-title__lab" aria-hidden="true">
+                  лаборатория
+                </span>
+                <a
+                  className="hero-title__nickname"
+                  href="https://t.me/Ful3ers"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Ful3ers в Telegram"
+                >
+                  <span aria-hidden="true">Ful3ers</span>
+                </a>
+              </h1>
               <p className="hero-copy">
                 Кинематографичное портфолио для сайтов, интерфейсных экспериментов и визуальных систем.
               </p>
@@ -192,10 +212,10 @@ export function App() {
                   Здесь будет пополняться архив: каждый новый сайт займет свое место в этой 3D-витрине.
                 </p>
                 <div className="contact-links" aria-label="Контактные ссылки">
-                  <a href="https://github.com/" target="_blank" rel="noreferrer">
+                  <a href="https://github.com/Fanozzi" target="_blank" rel="noreferrer">
                     GitHub
                   </a>
-                  <a href="https://t.me/" target="_blank" rel="noreferrer">
+                  <a href="https://t.me/Ful3ers" target="_blank" rel="noreferrer">
                     Telegram
                   </a>
                   <a href="#featured">Проекты</a>
