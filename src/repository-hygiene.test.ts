@@ -8,6 +8,12 @@ test('ignores local review artifacts', () => {
   expect(gitignore).toContain('.preview-screens/');
 });
 
+test('keeps linked worktrees out of Vitest discovery', () => {
+  const viteConfig = readFileSync(resolve(process.cwd(), 'vite.config.ts'), 'utf8');
+
+  expect(viteConfig).toContain("'.worktrees/**'");
+});
+
 test('configures GitHub Pages deployment for the laboratory repository', () => {
   const viteConfig = readFileSync(resolve(process.cwd(), 'vite.config.ts'), 'utf8');
   const workflow = readFileSync(

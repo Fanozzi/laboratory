@@ -7,7 +7,7 @@ export default defineConfig(({ command }) => ({
   base: command === 'build' ? '/laboratory/' : '/',
   plugins: [react()],
   test: {
-    exclude: [...configDefaults.exclude, 'tests/e2e/**'],
+    exclude: [...configDefaults.exclude, 'tests/e2e/**', '.worktrees/**'],
     environment: 'jsdom',
     globals: true,
     css: true,
