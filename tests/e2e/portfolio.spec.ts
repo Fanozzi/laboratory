@@ -21,6 +21,25 @@ function countMeaningfulPixels(buffer: Buffer): number {
   return meaningful;
 }
 
+function countChangedPixels(before: Buffer, after: Buffer): number {
+  const first = PNG.sync.read(before);
+  const second = PNG.sync.read(after);
+  let changed = 0;
+
+  for (let y = 0; y < first.height; y += 8) {
+    for (let x = 0; x < first.width; x += 8) {
+      const index = (first.width * y + x) << 2;
+      const difference =
+        Math.abs(first.data[index] - second.data[index]) +
+        Math.abs(first.data[index + 1] - second.data[index + 1]) +
+        Math.abs(first.data[index + 2] - second.data[index + 2]);
+      if (difference > 12) changed += 1;
+    }
+  }
+
+  return changed;
+}
+
 async function readCanvasBuffer(canvas: Locator): Promise<Buffer> {
   const dataUrl = await canvas.evaluate((element: HTMLCanvasElement) =>
     element.toDataURL('image/png'),
@@ -94,6 +113,18 @@ async function disableWebGL(page: Page) {
       }
 
       return originalGetContext.call(this, contextId, contextAttributes);
+    };
+  });
+}
+
+async function readSlideMetrics(page: Page, slide: string) {
+  return await page.locator(`.story-section[data-slide="${slide}"]`).evaluate((element) => {
+    const style = getComputedStyle(element);
+
+    return {
+      opacity: Number(style.opacity),
+      transform: style.transform,
+      filter: style.filter,
     };
   });
 }
@@ -207,26 +238,47 @@ test('story deck replaces slides with opacity and 3D depth', async ({ page }) =>
   await page.evaluate(() => window.scrollTo({ top: window.innerHeight * 0.5, behavior: 'instant' }));
   await page.waitForTimeout(120);
 
-  const transitionState = await page.evaluate(() => {
-    const hero = document.querySelector('.story-section[data-slide="hero"]')!;
-    const featured = document.querySelector('.story-section[data-slide="featured"]')!;
-    const heroStyle = getComputedStyle(hero);
-    const featuredStyle = getComputedStyle(featured);
+  const firstBoundary = {
+    hero: await readSlideMetrics(page, 'hero'),
+    featured: await readSlideMetrics(page, 'featured'),
+  };
 
-    return {
-      heroOpacity: Number(heroStyle.opacity),
-      featuredOpacity: Number(featuredStyle.opacity),
-      heroTransform: heroStyle.transform,
-      featuredTransform: featuredStyle.transform,
-    };
-  });
+  expect(firstBoundary.hero.opacity).toBeGreaterThan(0.35);
+  expect(firstBoundary.featured.opacity).toBeGreaterThan(0.35);
+  expect(firstBoundary.hero.filter).toBe('none');
+  expect(firstBoundary.featured.filter).toBe('none');
+  expect(firstBoundary.hero.transform).not.toBe('none');
+  expect(firstBoundary.featured.transform).not.toBe('none');
 
-  expect(transitionState.heroOpacity).toBeGreaterThan(0.35);
-  expect(transitionState.heroOpacity).toBeLessThan(0.75);
-  expect(transitionState.featuredOpacity).toBeGreaterThan(0.35);
-  expect(transitionState.featuredOpacity).toBeLessThan(0.75);
-  expect(transitionState.heroTransform).not.toBe('none');
-  expect(transitionState.featuredTransform).not.toBe('none');
+  await page.evaluate(() => window.scrollTo({ top: window.innerHeight * 1.5, behavior: 'instant' }));
+  await page.waitForTimeout(120);
+
+  const secondBoundary = {
+    featured: await readSlideMetrics(page, 'featured'),
+    experiments: await readSlideMetrics(page, 'experiments'),
+  };
+
+  expect(secondBoundary.featured.opacity).toBeLessThan(0.05);
+  expect(secondBoundary.experiments.opacity).toBeLessThan(0.05);
+  expect(secondBoundary.featured.filter).toBe('none');
+  expect(secondBoundary.experiments.filter).toBe('none');
+  expect(secondBoundary.featured.transform).not.toBe('none');
+  expect(secondBoundary.experiments.transform).not.toBe('none');
+
+  await page.evaluate(() => window.scrollTo({ top: window.innerHeight * 2.5, behavior: 'instant' }));
+  await page.waitForTimeout(120);
+
+  const finalBoundary = {
+    experiments: await readSlideMetrics(page, 'experiments'),
+    about: await readSlideMetrics(page, 'about'),
+  };
+
+  expect(finalBoundary.experiments.opacity).toBeLessThan(0.05);
+  expect(finalBoundary.about.opacity).toBeLessThan(0.05);
+  expect(finalBoundary.experiments.transform).not.toBe('none');
+  expect(finalBoundary.about.transform).not.toBe('none');
+  expect(finalBoundary.experiments.filter).toBe('none');
+  expect(finalBoundary.about.filter).toBe('none');
 
   await scrollToAnchor(page, 'featured');
   await expect
@@ -427,6 +479,28 @@ test('3D scene remains behind readable foreground sections while scrolling', asy
   expect(layerState.sectionOpacity).toBeGreaterThan(0.9);
   expect(layerState.sectionBlur).toBeLessThanOrEqual(0.25);
   await expect(page.locator('#experiments-title')).toBeVisible();
+});
+
+test('3D scene follows the pointer and settles without autonomous movement', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/?qaCanvasBuffer=1');
+
+  const canvas = page.locator('canvas.three-canvas');
+  await expect(canvas).toBeVisible();
+  await page.mouse.move(720, 500);
+  await page.waitForTimeout(500);
+  const centered = await readCanvasBuffer(canvas);
+
+  await page.mouse.move(1320, 180);
+  await page.waitForTimeout(300);
+  const moved = await readCanvasBuffer(canvas);
+  expect(countChangedPixels(centered, moved)).toBeGreaterThan(20);
+
+  await page.waitForTimeout(900);
+  const settledA = await readCanvasBuffer(canvas);
+  await page.waitForTimeout(250);
+  const settledB = await readCanvasBuffer(canvas);
+  expect(countChangedPixels(settledA, settledB)).toBeLessThan(5);
 });
 
 test('mobile layout keeps content readable after scroll', async ({ page }) => {
