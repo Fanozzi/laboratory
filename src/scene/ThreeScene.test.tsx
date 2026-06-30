@@ -242,9 +242,17 @@ test('falls back when forceWebGL cannot create a runtime WebGL context', () => {
 test('keeps the renderer mounted while scroll progress changes', () => {
   const originalWebGLRenderingContext = globalThis.WebGLRenderingContext;
   const originalWebGL2RenderingContext = globalThis.WebGL2RenderingContext;
+  const originalInnerWidth = window.innerWidth;
+  const originalInnerHeight = window.innerHeight;
+  const addEventListenerMock = vi.spyOn(window, 'addEventListener');
+  const removeEventListenerMock = vi.spyOn(window, 'removeEventListener');
+  const animationCallbacks: FrameRequestCallback[] = [];
   const requestAnimationFrameMock = vi
     .spyOn(window, 'requestAnimationFrame')
-    .mockImplementation(() => 1);
+    .mockImplementation((callback: FrameRequestCallback) => {
+      animationCallbacks.push(callback);
+      return animationCallbacks.length;
+    });
   const cancelAnimationFrameMock = vi
     .spyOn(window, 'cancelAnimationFrame')
     .mockImplementation(() => undefined);
@@ -253,6 +261,15 @@ test('keeps the renderer mounted while scroll progress changes', () => {
   rendererMock.render.mockClear();
   rendererMock.setPixelRatio.mockClear();
   rendererMock.setSize.mockClear();
+
+  class TestPointerEvent extends MouseEvent {
+    pointerType: string;
+
+    constructor(type: string, init: PointerEventInit = {}) {
+      super(type, init);
+      this.pointerType = init.pointerType ?? 'mouse';
+    }
+  }
 
   try {
     Object.defineProperty(globalThis, 'WebGLRenderingContext', {
@@ -263,6 +280,14 @@ test('keeps the renderer mounted while scroll progress changes', () => {
       configurable: true,
       value: function WebGL2RenderingContext() {}
     });
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      value: 1000
+    });
+    Object.defineProperty(window, 'innerHeight', {
+      configurable: true,
+      value: 800
+    });
 
     const { rerender, unmount } = render(
       <ThreeScene scrollProgress={0.2} reducedMotion={false} forceWebGL />
@@ -270,15 +295,25 @@ test('keeps the renderer mounted while scroll progress changes', () => {
 
     expect(THREE.WebGLRenderer).toHaveBeenCalledTimes(1);
 
+    const PointerEventCtor = globalThis.PointerEvent ?? TestPointerEvent;
+    window.dispatchEvent(new PointerEventCtor('pointermove', { clientX: 1000, clientY: 200 }));
+    animationCallbacks.shift()?.(16.7);
+
     rerender(<ThreeScene scrollProgress={0.8} reducedMotion={false} forceWebGL />);
 
     expect(THREE.WebGLRenderer).toHaveBeenCalledTimes(1);
     expect(rendererMock.dispose).not.toHaveBeenCalled();
+    expect(addEventListenerMock).toHaveBeenCalledWith('pointermove', expect.any(Function));
+    expect(addEventListenerMock).toHaveBeenCalledWith('pointerout', expect.any(Function));
 
     unmount();
 
     expect(rendererMock.dispose).toHaveBeenCalledTimes(1);
+    expect(removeEventListenerMock).toHaveBeenCalledWith('pointermove', expect.any(Function));
+    expect(removeEventListenerMock).toHaveBeenCalledWith('pointerout', expect.any(Function));
   } finally {
+    addEventListenerMock.mockRestore();
+    removeEventListenerMock.mockRestore();
     requestAnimationFrameMock.mockRestore();
     cancelAnimationFrameMock.mockRestore();
     Object.defineProperty(globalThis, 'WebGLRenderingContext', {
@@ -288,6 +323,14 @@ test('keeps the renderer mounted while scroll progress changes', () => {
     Object.defineProperty(globalThis, 'WebGL2RenderingContext', {
       configurable: true,
       value: originalWebGL2RenderingContext
+    });
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      value: originalInnerWidth
+    });
+    Object.defineProperty(window, 'innerHeight', {
+      configurable: true,
+      value: originalInnerHeight
     });
   }
 });

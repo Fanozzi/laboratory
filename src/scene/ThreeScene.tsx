@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import * as THREE from 'three';
-import { lerp } from '../lib/scroll';
 import { canUseWebGL } from '../lib/webgl';
 import { createLabObject } from './createLabObject';
+import { dampPointerRotation, pointerToRotation, type PointerRotation } from './pointerMotion';
 import { getScrollScenePalette, type ScrollScenePalette } from './scrollPalette';
 import { sceneTheme } from './sceneTheme';
 
@@ -133,7 +133,10 @@ export function ThreeScene({
     let animationFrame = 0;
     let resize: () => void = () => {};
     let onPointerMove: (event: PointerEvent) => void = () => {};
-    const pointer = { x: 0, y: 0 };
+    let onPointerOut: (event: PointerEvent) => void = () => {};
+    let pointerTarget: PointerRotation = { x: 0, y: 0 };
+    let pointerCurrent: PointerRotation = { x: 0, y: 0 };
+    let lastFrameTime: number | null = null;
 
     const disposeScene = () => {
       if (disposed) {
@@ -145,6 +148,7 @@ export function ThreeScene({
       window.cancelAnimationFrame(animationFrame);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerout', onPointerOut);
 
       if (scene) {
         scene.traverse((child: THREE.Object3D) => {
@@ -168,8 +172,20 @@ export function ThreeScene({
     };
 
     onPointerMove = (event: PointerEvent) => {
-      pointer.x = (event.clientX / window.innerWidth - 0.5) * 0.28;
-      pointer.y = (event.clientY / window.innerHeight - 0.5) * 0.18;
+      if (event.pointerType === 'touch') return;
+
+      pointerTarget = pointerToRotation(
+        event.clientX,
+        event.clientY,
+        window.innerWidth,
+        window.innerHeight
+      );
+    };
+
+    onPointerOut = (event: PointerEvent) => {
+      if (event.relatedTarget === null) {
+        pointerTarget = { x: 0, y: 0 };
+      }
     };
 
     resize = () => {
@@ -184,10 +200,17 @@ export function ThreeScene({
       camera.updateProjectionMatrix();
     };
 
-    const animate = () => {
+    const animate = (timestamp = window.performance.now()) => {
       if (!running || !scene || !camera || !labObject) return;
 
       try {
+        const deltaSeconds = lastFrameTime === null ? 1 / 60 : (timestamp - lastFrameTime) / 1000;
+        lastFrameTime = timestamp;
+        pointerCurrent = dampPointerRotation(
+          pointerCurrent,
+          pointerTarget,
+          Math.min(0.1, Math.max(0, deltaSeconds))
+        );
         const currentScrollProgress = scrollProgressRef.current;
         const palette = getScrollScenePalette(currentScrollProgress);
         applyLabPalette(labObject, palette);
@@ -212,11 +235,11 @@ export function ThreeScene({
           copyColor(light.color, palette.core);
           light.intensity = palette.rimIntensity;
         }
-        labObject.rotation.x = -0.18 + pointer.y + lerp(0, 0.42, currentScrollProgress);
-        labObject.rotation.y = frame * 0.7 + pointer.x + lerp(0, 1.05, currentScrollProgress);
-        labObject.rotation.z = Math.sin(frame * 0.58) * 0.08;
-        labObject.position.y = lerp(0.12, -0.52, currentScrollProgress);
-        camera.position.z = lerp(6.6, 4.8, currentScrollProgress);
+        labObject.rotation.x = -0.18 + pointerCurrent.x;
+        labObject.rotation.y = pointerCurrent.y;
+        labObject.rotation.z = 0;
+        labObject.position.y = 0.12;
+        camera.position.z = 6.6;
         renderer.render(scene, camera);
       } catch {
         disposeScene();
@@ -224,11 +247,8 @@ export function ThreeScene({
         return;
       }
 
-      frame += 0.01;
       animationFrame = window.requestAnimationFrame(animate);
     };
-
-    let frame = 0;
 
     try {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
@@ -266,6 +286,7 @@ export function ThreeScene({
       resize();
       window.addEventListener('resize', resize);
       window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerout', onPointerOut);
       animate();
     } catch {
       disposeScene();
