@@ -152,33 +152,35 @@ export function computeCinematicSlideState(
   const isIncoming = slideIndex === incomingIndex;
   const easedPhase = smoothstep(0, 1, phase);
   const opacity =
-    isOutgoing
-      ? (() => {
-          const fadeStart = Math.max(0, config.outgoingEnd - 0.18);
+    profile === 'depth-crossfade'
+      ? round(isOutgoing ? 1 - easedPhase : easedPhase)
+      : isOutgoing
+        ? (() => {
+            const fadeStart = Math.max(0, config.outgoingEnd - 0.18);
 
-          if (phase <= fadeStart) {
-            return 1;
-          }
+            if (phase <= fadeStart) {
+              return 1;
+            }
 
-          if (phase >= config.outgoingEnd) {
-            return 0;
-          }
+            if (phase >= config.outgoingEnd) {
+              return 0;
+            }
 
-          return round(1 - smoothstep(fadeStart, config.outgoingEnd, phase));
-        })()
-      : (() => {
-          const fadeEnd = Math.min(1, config.incomingStart + 0.18);
+            return round(1 - smoothstep(fadeStart, config.outgoingEnd, phase));
+          })()
+        : (() => {
+            const fadeEnd = Math.min(1, config.incomingStart + 0.18);
 
-          if (phase <= config.incomingStart) {
-            return 0;
-          }
+            if (phase <= config.incomingStart) {
+              return 0;
+            }
 
-          if (phase >= fadeEnd) {
-            return 1;
-          }
+            if (phase >= fadeEnd) {
+              return 1;
+            }
 
-          return round(smoothstep(config.incomingStart, fadeEnd, phase));
-        })();
+            return round(smoothstep(config.incomingStart, fadeEnd, phase));
+          })();
 
   const translateY =
     'outgoingY' in config

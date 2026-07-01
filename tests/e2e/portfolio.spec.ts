@@ -123,6 +123,10 @@ async function readSlideMetrics(page: Page, slide: string) {
 
     return {
       opacity: Number(style.opacity),
+      slideY: style.getPropertyValue('--slide-y').trim(),
+      slideZ: style.getPropertyValue('--slide-z').trim(),
+      slideScale: style.getPropertyValue('--slide-scale').trim(),
+      slideRotateX: style.getPropertyValue('--slide-rotate-x').trim(),
       transform: style.transform,
       filter: style.filter,
     };
@@ -244,7 +248,9 @@ test('story deck replaces slides with opacity and 3D depth', async ({ page }) =>
   };
 
   expect(firstBoundary.hero.opacity).toBeGreaterThan(0.35);
+  expect(firstBoundary.hero.opacity).toBeLessThan(0.75);
   expect(firstBoundary.featured.opacity).toBeGreaterThan(0.35);
+  expect(firstBoundary.featured.opacity).toBeLessThan(0.75);
   expect(firstBoundary.hero.filter).toBe('none');
   expect(firstBoundary.featured.filter).toBe('none');
   expect(firstBoundary.hero.transform).not.toBe('none');
@@ -260,10 +266,16 @@ test('story deck replaces slides with opacity and 3D depth', async ({ page }) =>
 
   expect(secondBoundary.featured.opacity).toBeLessThan(0.05);
   expect(secondBoundary.experiments.opacity).toBeLessThan(0.05);
+  expect(secondBoundary.featured.slideZ).toBe('0px');
+  expect(secondBoundary.experiments.slideZ).toBe('0px');
+  expect(secondBoundary.featured.slideScale).toBe('1');
+  expect(secondBoundary.experiments.slideScale).toBe('1');
+  expect(secondBoundary.featured.slideRotateX).toBe('0deg');
+  expect(secondBoundary.experiments.slideRotateX).toBe('0deg');
+  expect(secondBoundary.featured.slideY).not.toBe('0vh');
+  expect(secondBoundary.experiments.slideY).not.toBe('0vh');
   expect(secondBoundary.featured.filter).toBe('none');
   expect(secondBoundary.experiments.filter).toBe('none');
-  expect(secondBoundary.featured.transform).not.toBe('none');
-  expect(secondBoundary.experiments.transform).not.toBe('none');
 
   await page.evaluate(() => window.scrollTo({ top: window.innerHeight * 2.5, behavior: 'instant' }));
   await page.waitForTimeout(120);
@@ -275,8 +287,16 @@ test('story deck replaces slides with opacity and 3D depth', async ({ page }) =>
 
   expect(finalBoundary.experiments.opacity).toBeLessThan(0.05);
   expect(finalBoundary.about.opacity).toBeLessThan(0.05);
-  expect(finalBoundary.experiments.transform).not.toBe('none');
-  expect(finalBoundary.about.transform).not.toBe('none');
+  expect(finalBoundary.experiments.slideZ).not.toBe('0px');
+  expect(finalBoundary.about.slideZ).not.toBe('0px');
+  expect(Number.parseFloat(finalBoundary.experiments.slideZ)).toBeLessThan(0);
+  expect(Number.parseFloat(finalBoundary.about.slideZ)).toBeLessThan(0);
+  expect(Number.parseFloat(finalBoundary.experiments.slideScale)).toBeLessThan(1);
+  expect(Number.parseFloat(finalBoundary.about.slideScale)).toBeLessThan(1);
+  expect(finalBoundary.experiments.slideRotateX).toBe('0deg');
+  expect(finalBoundary.about.slideRotateX).toBe('0deg');
+  expect(finalBoundary.experiments.slideY).toBe('0vh');
+  expect(finalBoundary.about.slideY).toBe('0vh');
   expect(finalBoundary.experiments.filter).toBe('none');
   expect(finalBoundary.about.filter).toBe('none');
 

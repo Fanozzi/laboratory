@@ -29,7 +29,9 @@ test('uses a sharp depth crossfade on the first boundary', () => {
   const incoming = computeCinematicSlideState(1, 1 / 6, 4);
 
   expect(outgoing.opacity).toBeGreaterThan(0.35);
+  expect(outgoing.opacity).toBeLessThan(0.75);
   expect(incoming.opacity).toBeGreaterThan(0.35);
+  expect(incoming.opacity).toBeLessThan(0.75);
   expect(outgoing.translateZ).toBeLessThan(0);
   expect(incoming.translateZ).toBeLessThan(0);
   expect(outgoing.blur).toBe(0);
