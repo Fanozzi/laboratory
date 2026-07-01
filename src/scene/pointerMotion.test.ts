@@ -28,6 +28,17 @@ test('damps toward the target and settles exactly without autonomous drift', () 
   expect(dampPointerRotation(current, target, 1 / 60)).toEqual(target);
 });
 
+test('finishes the light inertia within about 167 milliseconds', () => {
+  const target = { x: 0.12, y: -0.2 };
+  let current = { x: 0, y: 0 };
+
+  for (let frame = 0; frame < 10; frame += 1) {
+    current = dampPointerRotation(current, target, 1 / 60);
+  }
+
+  expect(current).toEqual(target);
+});
+
 test('produces nearly the same result at 30fps and 60fps', () => {
   const target = { x: 0.1, y: 0.2 };
   let at30 = { x: 0, y: 0 };

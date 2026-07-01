@@ -5,7 +5,7 @@ export type PointerRotation = { x: number; y: number };
 const maxX = Math.PI / 20;
 const maxY = (14 * Math.PI) / 180;
 const damping = 18;
-const settleThreshold = 0.0002;
+const settleThreshold = 0.01;
 
 function clampSigned(value: number): number {
   return clamp01((value + 1) / 2) * 2 - 1;
