@@ -240,7 +240,18 @@ test('story deck replaces slides with opacity and 3D depth', async ({ page }) =>
   expect(topState.featuredOpacity).toBeLessThan(0.2);
 
   await page.evaluate(() => window.scrollTo({ top: window.innerHeight * 0.5, behavior: 'instant' }));
-  await page.waitForTimeout(120);
+  await expect
+    .poll(async () => {
+      const hero = await readSlideMetrics(page, 'hero');
+      const featured = await readSlideMetrics(page, 'featured');
+      return (
+        hero.opacity > 0.35 &&
+        hero.opacity < 0.75 &&
+        featured.opacity > 0.35 &&
+        featured.opacity < 0.75
+      );
+    })
+    .toBe(true);
 
   const firstBoundary = {
     hero: await readSlideMetrics(page, 'hero'),
@@ -257,7 +268,18 @@ test('story deck replaces slides with opacity and 3D depth', async ({ page }) =>
   expect(firstBoundary.featured.transform).not.toBe('none');
 
   await page.evaluate(() => window.scrollTo({ top: window.innerHeight * 1.5, behavior: 'instant' }));
-  await page.waitForTimeout(120);
+  await expect
+    .poll(async () => {
+      const featured = await readSlideMetrics(page, 'featured');
+      const experiments = await readSlideMetrics(page, 'experiments');
+      return (
+        featured.opacity < 0.05 &&
+        experiments.opacity < 0.05 &&
+        featured.slideZ === '0px' &&
+        experiments.slideZ === '0px'
+      );
+    })
+    .toBe(true);
 
   const secondBoundary = {
     featured: await readSlideMetrics(page, 'featured'),
@@ -278,7 +300,18 @@ test('story deck replaces slides with opacity and 3D depth', async ({ page }) =>
   expect(secondBoundary.experiments.filter).toBe('none');
 
   await page.evaluate(() => window.scrollTo({ top: window.innerHeight * 2.5, behavior: 'instant' }));
-  await page.waitForTimeout(120);
+  await expect
+    .poll(async () => {
+      const experiments = await readSlideMetrics(page, 'experiments');
+      const about = await readSlideMetrics(page, 'about');
+      return (
+        experiments.opacity < 0.05 &&
+        about.opacity < 0.05 &&
+        Number.parseFloat(experiments.slideZ) < 0 &&
+        Number.parseFloat(about.slideZ) < 0
+      );
+    })
+    .toBe(true);
 
   const finalBoundary = {
     experiments: await readSlideMetrics(page, 'experiments'),
